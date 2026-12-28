@@ -1,0 +1,197 @@
+<?php
+defined('ABSPATH') || exit;
+function fi_table(){ global $wpdb; return $wpdb->prefix.'fi_termine'; }
+function fi_schema(){
+    global $wpdb;
+    require_once ABSPATH.'wp-admin/includes/upgrade.php';
+    $table=fi_table();
+    dbDelta("CREATE TABLE $table (
+        id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+        starts datetime NOT NULL,
+        status varchar(16) NOT NULL DEFAULT 'frei',
+        revision int unsigned NOT NULL DEFAULT 0,
+        offer varchar(255) NOT NULL DEFAULT '',
+        person varchar(100) NOT NULL DEFAULT '',
+        email varchar(190) NOT NULL DEFAULT '',
+        phone varchar(40) NOT NULL DEFAULT '',
+        notes text NOT NULL,
+        mood text NOT NULL,
+        mail_failed tinyint NOT NULL DEFAULT 0,
+        PRIMARY KEY  (id),
+        UNIQUE KEY starts (starts)
+    ) ".$wpdb->get_charset_collate().";");
+}
+function fi_now(){return (new DateTimeImmutable('now',new DateTimeZone('Europe/Zurich')))->format('Y-m-d H:i:s');}
+function fi_display($time){return (new DateTimeImmutable($time,new DateTimeZone('Europe/Zurich')))->format('d.m.Y · H:i').' Uhr';}
+function fi_free(){
+    global $wpdb;
+    return $wpdb->get_results($wpdb->prepare("SELECT id, starts FROM ".fi_table()." WHERE status='frei' AND starts>%s ORDER BY starts",fi_now()));
+}
+function fi_input($field){
+    return isset($_POST[$field])&&is_string($_POST[$field])?trim(wp_unslash($_POST[$field])):'';
+}
+function fi_titles($key,$type,$max){
+    $raw=fi_input($key);
+    if($raw==='')return [];
+    $ids=array_unique(explode(',',$raw));
+    if(count($ids)>$max)return false;
+    $map=wp_list_pluck(fi_items($type),'post_title','ID');
+    $titles=[];
+    foreach($ids as $id){
+        if(!isset($map[$id]))return false;
+        $titles[]=$map[$id];
+    }
+    return $titles;
+}
+function fi_notify($row,$state){
+    global $wpdb;
+    $title=['offen'=>'Anfrage erhalten','bestätigt'=>'Termin bestätigt','abgesagt'=>'Termin abgesagt'][$state];
+    $subject=wp_specialchars_decode(get_bloginfo('name')).' · '.$title;
+    $copy=['offen'=>'Deine Anfrage ist vorgemerkt. Die verbindliche Bestätigung folgt separat.','bestätigt'=>'Dein Shooting ist bestätigt. Ich freue mich auf dich!','abgesagt'=>'Dieser Termin wurde abgesagt. Du kannst einen neuen Termin auswählen.'][$state];
+    $details=$row->offer."\n".fi_display($row->starts)." (Schweiz)";
+    $studio=get_theme_mod('fi_contact')?:get_option('admin_email');
+    $customer=wp_mail($row->email,$subject,"Hallo ".$row->person.",\n\n".$copy."\n\n".$details."\n\nKontakt: ".$studio);
+    $owner=wp_mail($studio,$subject,$details."\n\nDetails im geschützten Bereich:\n".admin_url('admin.php?page=fi-termine'));
+    $wpdb->update(fi_table(),['mail_failed'=>(int)(!$customer||!$owner)],['id'=>$row->id,'revision'=>$row->revision]);
+    return $customer && $owner;
+}
+function fi_error($msg,$status=400){wp_send_json_error(['message'=>$msg],$status);}
+add_action('wp_ajax_fi_book','fi_book');
+add_action('wp_ajax_nopriv_fi_book','fi_book');
+function fi_guard(){
+    if(!check_ajax_referer('fi_booking','nonce',false))fi_error('Bitte lade die Seite neu und versuche es nochmals.',403);
+    $rate='fi_rate_'.hash_hmac('sha256',$_SERVER['REMOTE_ADDR']??'local',wp_salt());
+    $count=(int)get_transient($rate);
+    if($count>=8||fi_input('website')!=='')fi_error('Zu viele Anfragen. Versuche es in einigen Minuten erneut.',429);
+    set_transient($rate,$count+1,10*MINUTE_IN_SECONDS);
+}
+add_action('wp_ajax_fi_contact','fi_contact_request');
+add_action('wp_ajax_nopriv_fi_contact','fi_contact_request');
+function fi_contact_request(){
+    fi_guard();
+    $email=fi_input('email');
+    $text=sanitize_textarea_field(fi_input('notes'));
+    if(!is_email($email)||strlen($email)>190||!$text||mb_strlen($text)>2000)fi_error('Bitte prüfe deine E-Mail und Nachricht.');
+    $studio=get_theme_mod('fi_contact')?:get_option('admin_email');
+    if(!wp_mail($studio,'Terminanfrage ohne Datum',"Antwort an: ".$email."\n\n".$text))fi_error('Die Nachricht konnte nicht versendet werden. Bitte versuche es später erneut.',500);
+    wp_send_json_success(['message'=>'Danke für deine Nachricht. Ich melde mich per E-Mail.']);
+}
+function fi_book(){
+    global $wpdb;
+    fi_guard();
+    $name=sanitize_text_field(fi_input('person'));
+    $mail=fi_input('email');
+    $phone=sanitize_text_field(fi_input('phone'));
+    $notes=sanitize_textarea_field(fi_input('notes'));
+    $offers=wp_list_pluck(fi_items('angebot'),'post_title','ID');
+    $offer=$offers[fi_input('offer')]??'';
+    $worlds=fi_titles('worlds','welt',2);
+    $feel=fi_titles('feel','gefuehl',3);
+    if(!$offer || !$name || mb_strlen($name)>100 || !is_email($mail) || strlen($mail)>190 || mb_strlen($notes)>2000 || ($phone && !preg_match('/^[+0-9 ().\/-]{5,40}$/D',$phone)))fi_error('Prüfe bitte Angebot, Name, E-Mail und gegebenenfalls die Telefonnummer.');
+    if($worlds===false||$feel===false||($worlds && count($feel)<2)||(!$worlds && $feel))fi_error('Dein Look ist nicht mehr verfügbar. Bitte wähle ihn erneut.');
+    $id=absint(fi_input('slot'));
+    $table=fi_table();
+    // Vergleich und Reservierung sind ein einziges UPDATE. Nur eine Anfrage kann die freie Zeile ändern.
+    $ok=$wpdb->query($wpdb->prepare("UPDATE $table SET status='offen',revision=revision+1,person=%s,email=%s,phone=%s,offer=%s,notes=%s,mood=%s WHERE id=%d AND status='frei' AND starts>%s",$name,$mail,$phone,$offer,$notes,implode(' · ',array_merge($worlds,$feel)),$id,fi_now()));
+    if($ok===false)fi_error('Die Speicherung ist fehlgeschlagen. Bitte kontaktiere das Studio.',500);
+    if(!$ok)fi_error('Dieser Termin ist inzwischen vergeben oder abgelaufen. Wähle bitte einen anderen.',409);
+    $row=$wpdb->get_row($wpdb->prepare("SELECT * FROM $table WHERE id=%d",$id));
+    $sent=fi_notify($row,'offen');
+    wp_send_json_success(['date'=>fi_display($row->starts),'mail'=>$sent]);
+}
+add_action('admin_menu',function(){add_menu_page('Termine','Termine','manage_options','fi-termine','fi_admin','dashicons-calendar-alt',25);});
+function fi_holidays($year){
+    $key='fi_holidays_'.$year;
+    $cached=get_transient($key);
+    if($cached!==false)return $cached;
+    $res=wp_remote_get(add_query_arg(['countryIsoCode'=>'CH','languageIsoCode'=>'DE','validFrom'=>$year.'-01-01','validTo'=>$year.'-12-31'],'https://openholidaysapi.org/PublicHolidays'),['timeout'=>3,'headers'=>['Accept'=>'application/json']]);
+    if(is_wp_error($res)||wp_remote_retrieve_response_code($res)!==200)return null;
+    $days=json_decode(wp_remote_retrieve_body($res),true);
+    if(!is_array($days)||!$days)return null;
+    $out=[];
+    foreach($days as $day){
+        if(!isset($day['startDate'],$day['name'][0]['text']))continue;
+        $out[$day['startDate']][]=$day['name'][0]['text'].(empty($day['nationwide'])?' (regional)':'');
+    }
+    if(!$out)return null;
+    set_transient($key,$out,DAY_IN_SECONDS);
+    return $out;
+}
+add_action('admin_post_fi_manage',function(){
+    global $wpdb;
+    if(!current_user_can('manage_options'))wp_die('Kein Zugriff');
+    check_admin_referer('fi_manage');
+    $table=fi_table();
+    $op=fi_input('operation');
+    $id=absint(fi_input('id'));
+    $ver=absint(fi_input('revision'));
+    $ok=false;
+    if($op==='neu'){
+        $value=fi_input('date').' '.fi_input('time');
+        $time=DateTimeImmutable::createFromFormat('!Y-m-d H:i',$value,new DateTimeZone('Europe/Zurich'));
+        if($time && $time->format('Y-m-d H:i')===$value && $time->getTimestamp()>time() && !$wpdb->get_var($wpdb->prepare("SELECT id FROM $table WHERE starts=%s",$value.':00'))){
+            $ok=$wpdb->insert($table,['starts'=>$value.':00','notes'=>'','mood'=>'']);
+        }
+    }elseif($op==='entfernen'){
+        $ok=$wpdb->delete($table,['id'=>$id,'status'=>'frei','revision'=>$ver]);
+    }else{
+        $row=$wpdb->get_row($wpdb->prepare("SELECT * FROM $table WHERE id=%d AND revision=%d",$id,$ver));
+        if($row && $op==='löschen' && $row->starts<fi_now()){
+            $ok=$wpdb->delete($table,['id'=>$id,'revision'=>$ver]);
+        }elseif($row && $op==='bestätigen' && $row->status==='offen'){
+            $ok=$wpdb->update($table,['status'=>'bestätigt','revision'=>$ver+1],['id'=>$id,'revision'=>$ver,'status'=>'offen']);
+            if($ok){$row->revision++;fi_notify($row,'bestätigt');}
+        }elseif($row && $op==='absagen' && in_array($row->status,['offen','bestätigt'],true)){
+            $ok=$wpdb->update($table,['status'=>'frei','revision'=>$ver+1,'person'=>'','email'=>'','phone'=>'','offer'=>'','mood'=>'','notes'=>'','mail_failed'=>0],['id'=>$id,'revision'=>$ver]);
+            if($ok){$row->revision++;fi_notify($row,'abgesagt');}
+        }
+    }
+    wp_safe_redirect(admin_url('admin.php?page=fi-termine&saved='.($ok?'1':'0')));exit;
+});
+function fi_admin(){
+    global $wpdb;
+    $year=(int)substr(fi_now(),0,4);
+    $first=fi_holidays($year);
+    $second=fi_holidays($year+1);
+    $holidays=($first??[])+($second??[]);
+    $rows=$wpdb->get_results("SELECT * FROM ".fi_table()." ORDER BY starts");
+    ?>
+    <div class="wrap"><h1>Shooting-Termine</h1>
+    <?php if(isset($_GET['saved']))echo $_GET['saved']==='1'?'<p>Änderung gespeichert.</p>':'<p>Keine Änderung. Prüfe Datum, Uhrzeit oder Buchungsstatus.</p>';?>
+    <h2>Termin freigeben · Schweizer Zeit</h2>
+    <form action="<?=esc_url(admin_url('admin-post.php'))?>" method="post">
+        <?php wp_nonce_field('fi_manage');?>
+        <input type="hidden" name="action" value="fi_manage">
+        <label>Datum <input id="fi-day" type="date" name="date" min="<?=esc_attr(substr(fi_now(),0,10))?>" required></label>
+        <label>Uhrzeit <input type="time" name="time" required></label>
+        <button class="button button-primary" name="operation" value="neu">Freigeben</button>
+        <p id="fi-warning" role="status"></p>
+    </form>
+    <?php if(!$first||!$second)echo '<p>Feiertagsdaten teilweise nicht verfügbar. Bitte prüfe das Datum selbst.</p>';?>
+    <script>
+    const days = <?=wp_json_encode($holidays,JSON_HEX_TAG)?>;
+    document.querySelector('#fi-day').oninput=function(){
+        const label=days[this.value];
+        document.querySelector('#fi-warning').textContent=label?'Achtung, Feiertag in der Schweiz: '+label.join(', '):'';
+    }
+    </script>
+    <h2>Anfragen und Verfügbarkeit</h2>
+    <table class="widefat striped"><thead><tr><th>Wann</th><th>Status</th><th>Kontakt</th><th>Wünsche</th><th>Verwalten</th></tr></thead><tbody>
+    <?php foreach($rows as $r): $day=substr($r->starts,0,10);?>
+    <tr><td><?=esc_html(fi_display($r->starts))?><br><?=esc_html(implode(', ',$holidays[$day]??[]))?></td>
+    <td><?=esc_html($r->status)?><?=$r->mail_failed?'<br>Mailversand prüfen!':''?></td>
+    <td><?=nl2br(esc_html(implode("\n",[$r->person,$r->email,$r->phone])))?></td>
+    <td><?=nl2br(esc_html(implode("\n",[$r->offer,$r->mood,$r->notes])))?></td>
+    <td><form method="post" action="<?=esc_url(admin_url('admin-post.php'))?>">
+    <?php wp_nonce_field('fi_manage','_wpnonce',false);?>
+    <input type="hidden" name="action" value="fi_manage">
+    <input type="hidden" name="id" value="<?=(int)$r->id?>">
+    <input type="hidden" name="revision" value="<?=(int)$r->revision?>">
+    <?php if($r->starts<fi_now()):?><button class="button" name="operation" value="löschen" onclick="return confirm('Vergangenen Termin mit allen Daten löschen?')">Daten löschen</button>
+    <?php elseif($r->status==='frei'):?><button class="button" name="operation" value="entfernen">Entfernen</button>
+    <?php else: if($r->status==='offen'):?><button class="button button-primary" name="operation" value="bestätigen">Bestätigen</button><?php endif;?>
+    <button class="button" name="operation" value="absagen" onclick="return confirm('Absage senden, Daten löschen und Termin freigeben?')">Absagen</button>
+    <?php endif;?></form></td></tr>
+    <?php endforeach;?></tbody></table></div>
+<?php }
+

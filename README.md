@@ -1,0 +1,96 @@
+# Fotografie Indira
+
+**Interaktive Medien V · FHGR · Herbstsemester 2026**
+
+Wie lässt sich ein Porträt planen, wenn jemand noch nicht weiss, wie das Bild aussehen soll? Im Look-Finder wählen Besucherinnen und Besucher zuerst eine Bildwelt und dann das gewünschte Gefühl. Aus dieser Kombination entsteht ein visueller Vorschlag, den sie direkt zur Terminanfrage mitnehmen können. Wer schon eine konkrete Idee hat, gelangt von der Startseite direkt zum Kalender.
+
+![Startseite mit Titelbild, Navigation und Einstieg in die Buchung](screenshot.jpg)
+
+## Vom Entwurf zur Website
+
+Der Figma-Entwurf sieht grosse Bildflächen ohne Textüberlagerung vor. Die Desktopversion nutzt bei 1440 px links und rechts je 64 px Rand. Auf dem Smartphone sind es 24 px. Gilda Display setzt die Titel, Hanken Grotesk die übrigen Texte. Beide Schriften werden lokal geladen. Das warme Weiss und der Pflaumenton der Bedienelemente ziehen sich durch alle Ansichten. Die Eingangsanimation berücksichtigt die Systemeinstellung für reduzierte Bewegung.
+
+| Look-Finder | Smartphone | Terminwahl mit Testdaten |
+| --- | --- | --- |
+| ![Zwei ausgewählte Welten](finder.jpg) | ![Mobile Startseite](mobil.jpg) | ![Angebot und freier Termin](kalender.jpg) |
+
+1. Eine oder zwei Welten auswählen. Die Nummer am Bild kennzeichnet die Reihenfolge.
+2. Zwei oder drei Gefühle ergänzen. Der erste gewählte Look entscheidet über das empfohlene Angebot.
+3. Moodboard prüfen, eigene Ideen ergänzen oder zur Auswahl zurückkehren.
+4. Ein Angebot, einen freien Kalendertag und eine Uhrzeit wählen. Erst das Absenden reserviert den Termin. Die verbindliche Zusage folgt separat.
+
+## Installation
+
+Das Repository enthält ein klassisches WordPress-Theme. WordPress, Konfiguration, persönliche Medien und Datenbank gehören auf den Server. Es werden weder Pagebuilder noch kostenpflichtige Erweiterungen benötigt.
+
+1. Eine **eigene, leere WordPress-Installation** mit HTTPS, PHP 8.1 oder neuer, mbstring und MySQL oder MariaDB bereitstellen. Unter Einstellungen → Allgemein den Seitentitel und die Zeitzone Europe/Zurich setzen. Die Admin-Adresse muss E-Mails empfangen können.
+2. Über **Code → Download ZIP** das Repository herunterladen. Unter **Design → Themes → Theme hinzufügen → Theme hochladen** die ZIP-Datei installieren und aktivieren. Alternativ den Ordner mit style.css direkt nach wp-content/themes/ kopieren.
+3. Die Aktivierung legt die Inhaltsseiten, Beispiele und Termin-Tabelle einmalig an. Die Startseite wird durch front-page.php gerendert. Unter **Einstellungen → Lesen** kann die neue Seite «Start» als statische Homepage gewählt werden. Bei eigenen Permalinks einmal die Permalink-Einstellungen speichern.
+4. Unter **Design → Customizer** Logo, Starttitel, öffentliche Kontaktadresse und Social-Media-Links festlegen. Die Startseite verwendet den Inhalt und das Beitragsbild von «Start». Unter «Über mich» das eigene Foto und den Text einfügen. Impressum und Datenschutz vor der Freischaltung mit verantwortlicher Person, Hosting, tatsächlichen Fristen und Kontakt vervollständigen.
+5. Im Menü **Termine** einzelne Tage und Uhrzeiten freigeben. Buchungsseite vom Seiten-Cache ausnehmen. Bei aktiver Testinstallation ausschliesslich Testdaten nutzen, keine Kundendaten ins Repository kopieren. Für eine reale Inbetriebnahme Versand und Empfang von beiden E-Mails über den eigenen Host prüfen.
+
+## Inhalte pflegen
+
+| Bereich | Inhalt |
+| --- | --- |
+| Welten | Titel, Beitragsbild, Textauszug, Ergebnistext, zugeordnetes Angebot und Reihenfolge |
+| Gefühle | Titel und kurzer Satz für das Moodboard |
+| Bildserien | Beitragsbild, Kategorie und Detailseite mit frei ergänzbaren WordPress-Galerien |
+| Angebote | Beschreibung, Bild, Dauer und Preis. Leere Angaben erscheinen als «folgt». |
+| Termine | Freigeben, entfernen, bestätigen und absagen. Vergangene Daten lassen sich gezielt löschen. |
+
+Ein eigenes Beitragsbild ersetzt das jeweilige Beispiel. Bei den Serien verschwinden die zusätzlichen Musterbilder, sobald ein eigenes Titelbild, ein Bildblock oder eine Galerie vorhanden ist. Ohne freie Termine erscheint eine Kontaktmöglichkeit. Bei fehlender öffentlicher Adresse sendet das Kontaktformular an das Studio, ohne die interne Admin-Adresse anzuzeigen.
+
+## Technische Umsetzung und Abgrenzung
+
+Das [Neun-Schritte-Tutorial des Kurses](https://github.com/Interaktive-Medien/im4-vorbereitung/tree/master/neunschrittetheme) ist die strukturelle Grundlage für die klassischen Template-Dateien, Header, Footer und WordPress-Hooks. Das Projekt wurde neu geschrieben. Es übernimmt kein fertiges Layout und keine Buchungssoftware. Das Konzept und die Figma-Vorlage gaben Gestaltung und Funktionsumfang vor. Bei Programmierung, Fehlersuche, lokalen Tests und Dokumentation kam ChatGPT mit Codex zum Einsatz.
+
+- **functions.php** registriert die vier Inhaltstypen, Taxonomie, Customizer und Startinhalte. Die interne Zuordnung läuft über Seiten-IDs, damit umbenannte Seiten erreichbar bleiben.
+- **front-page.php, index.php, module.php** kombinieren Portfolio, gefilterte Serien, Detailseiten, Angebote, Biografie, FAQ, Look-Finder und Buchung. **header.php, footer.php und style.css** bilden das gemeinsame Layout.
+- **studio.js** verwaltet die Auswahlreihenfolge und den Kalender. Der Look wird über sessionStorage im aktuellen Tab übergeben. Wünsche landen nicht in der URL. Nach einer erfolgreichen Anfrage wird der Entwurf entfernt. Nach einer Stunde wird er nicht mehr übernommen.
+- **termine.php** verwaltet eine eigene Tabelle mit dem WordPress-Präfix und dem Namen fi_termine. Die öffentliche Abfrage liefert nur ID und Startzeit freier, zukünftiger Termine. Die Verwaltung ist auf manage_options beschränkt. WordPress-Nonces, ein verstecktes Spamfeld, ein zeitweiliges Anfragelimit und serverseitige Typ- und Längenprüfungen schützen die Formulare.
+- Die [OpenHolidays API](https://www.openholidaysapi.org/en/) liefert Feiertage für die Schweiz im aktuellen und folgenden Kalenderjahr. Auch regionale Feiertage werden als Hinweis angezeigt. Der Abruf läuft auf dem Server, ohne Personendaten und mit Tagescache. Bei Ausfall bleiben Termine verwaltbar.
+- Der Mailversand verwendet wp_mail. Eine gespeicherte Buchung bleibt auch bei einem Mailfehler reserviert. Der Status der Übergabe an das Mailsystem ist keine Zustellgarantie.
+
+## Schwierigkeiten und Learnings
+
+**Zwei Personen sehen dieselbe Uhrzeit.** Ein Blick in den Kalender kann keine Reservierung garantieren. Ein bedingtes SQL-Update ändert nur eine weiterhin freie Zeile. Eine zweite Anfrage erhält HTTP 409. Eine Versionsnummer verhindert, dass ein zuvor geöffnetes Verwaltungsfenster eine neuere Buchung versehentlich absagt.
+
+**Die Tests im Browser deckten einen zusätzlichen Fehler auf.** Das WordPress-Feld namens action überdeckte die gleichnamige JavaScript-Eigenschaft des Formulars. Der PHP-Test war erfolgreich, der Browser erreichte aber die falsche Adresse. Das explizite Lesen des HTML-Attributs mit getAttribute löste das Problem.
+
+**Freie Zeit und Buchung gehören zusammen.** Die Absage leert die Kontaktdaten in der Terminzeile und stellt den Zeitpunkt wieder zur Verfügung. Ein neuer Termin muss nicht von Hand angelegt werden. Die Benachrichtigung verwendet die zuvor gelesenen Angaben.
+
+## Prüfprotokoll
+
+Lokal mit PHP 8.4, WordPress 7.2 und der SQLite Database Integration als isolierter Testdatenbank geprüft. Die Testumgebung fängt E-Mails vor der Zustellung ab. Sie ist nicht Teil des Themes.
+
+| Test | Beobachtung |
+| --- | --- |
+| Aktivierung und Navigation | Sechs Welten, sechs Gefühle, sechs Serien und zwei Angebote angelegt. Portfolio nach Kategorie gefiltert, Detailseite geöffnet. |
+| Responsive Darstellung | Startseite, Kalender und Look-Finder bei 390 px ohne horizontales Scrollen. Mobile Navigation geöffnet. |
+| Look-Finder | Fantasy vor Natürlich ausgewählt. Leicht und Ruhig sowie den Wunschtext ins Signature-Angebot übernommen. |
+| Anfrage | Im Browser erfolgreich gespeichert. Die gebuchte Uhrzeit verschwand, eine andere am selben Tag blieb sichtbar. |
+| Fehleingaben | Ungültiges Datum, vergangener Termin, fehlerhafte E-Mail, Spamfeld und unvollständige Gefühlskombination abgewiesen. |
+| Backend | Doppelten Zeitpunkt und Doppelbuchung zurückgewiesen. Bestätigung, Schutz vor veralteten Aktionen, Absage, Freigabe und Löschen getestet. |
+| Ausfall der Feiertags-API | Warnung sichtbar, Verwaltung weiterhin verfügbar. |
+
+**Noch auf der Zielumgebung zu prüfen** sind die MySQL- oder MariaDB-Installation, die Live-Feiertage, die Zustellung an beide Postfächer und der Zugriff über die endgültige HTTPS-Adresse. Persönliches Feedback aus Coachings ist hier nicht vorausgesetzt. Als spätere Erweiterung ist eine geschützte Kundengalerie mit Favoriten und Downloads vorgesehen.
+
+## Bild- und Schriftquellen
+
+Alle Fotos sind austauschbare Platzhalter unter der [Unsplash-Lizenz](https://unsplash.com/license). Sie sind keine eigenen fotografischen Arbeiten. Die Screenshots zeigen den lokalen Entwicklungsstand.
+
+| Datei | Original |
+| --- | --- |
+| licht.jpg | [Tanya Prodaan · Gegenlicht](https://unsplash.com/photos/JT6U9XE-pZ0) |
+| fantasy.avif | [Marina Nazina · Herbstlaub](https://unsplash.com/photos/zuygA0Zmlxs) |
+| krone.avif | [Goldene Krone](https://unsplash.com/photos/iNBVqzsnu0M) |
+| zart.avif | [laura adai · Spitze](https://unsplash.com/photos/4P_N4nxp1UM) |
+| natur.avif | [Iryna Studenets · Feld](https://unsplash.com/photos/E6GngziykS0) |
+| stark.avif | [Doppelbelichtung](https://unsplash.com/photos/DVYp1Hl0XxY) |
+| glamour.avif | [FOTOGRAFÍA EDITORIAL · Rotes Kleid](https://unsplash.com/photos/fAqnbHS9hoU) |
+| gras.avif | [Lichterkette im Gras](https://unsplash.com/photos/_4hAl8B8RMk) |
+| detail.avif | [chermitovee · Sommersprossen](https://unsplash.com/photos/BGpVqGBV9c0) |
+| see.avif | [Chris Joel Campbell · Porträt am See](https://unsplash.com/photos/rDEOVtE7vOs) |
+
+[Gilda Display](https://github.com/google/fonts/tree/main/ofl/gildadisplay) und [Hanken Grotesk](https://github.com/google/fonts/tree/main/ofl/hankengrotesk) werden gemäss SIL Open Font License 1.1 eingebunden. Die Lizenztexte liegen unter [Gilda-OFL.txt](Gilda-OFL.txt) und [Hanken-OFL.txt](Hanken-OFL.txt).
