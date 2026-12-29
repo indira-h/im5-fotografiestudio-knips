@@ -4,7 +4,7 @@
 
 [Website öffnen](https://sv3l19cmjtm.preview.infomaniak.website/) · [Look-Finder ausprobieren](https://sv3l19cmjtm.preview.infomaniak.website/look-finder/)
 
-Die Infomaniak-Vorschau zeigt das Studienprojekt mit Beispielbildern. Bitte keine persönlichen Daten eingeben. Ohne freigegebene Termine übernimmt das Kontaktformular die Auswahl aus dem Look-Finder. Die Kalenderansicht mit Testdaten ist unten abgebildet.
+Die [Terminwahl](https://sv3l19cmjtm.preview.infomaniak.website/termin-buchen/) zeigt ausschliesslich Testtermine für die Bewertung. Es findet kein echtes Shooting statt. Für eine Vorschau auf den 12. Februar 2027 klicken und zwischen 10.00 und 13.30 Uhr wählen. Der 15. Februar um 14.00 Uhr und der 3. März um 16.00 Uhr erlauben einen Tages- und Monatswechsel. Alle Zeiten gelten für die Schweiz. Bitte keine persönlichen Daten eingeben. Wer nur die Auswahl prüfen möchte, kann vor dem Absenden stoppen. Das Absenden reserviert den Termin und löst echte E-Mails aus.
 
 Wie lässt sich ein Porträt planen, wenn jemand noch nicht weiss, wie das Bild aussehen soll? Im Look-Finder wählen Besucherinnen und Besucher zuerst eine Bildwelt und dann das gewünschte Gefühl. Aus dieser Kombination entsteht ein visueller Vorschlag, den sie direkt zur Terminanfrage mitnehmen können. Wer schon eine konkrete Idee hat, gelangt von der Startseite direkt zum Kalender.
 
@@ -80,9 +80,22 @@ Lokal mit PHP 8.4, WordPress 7.2 und der SQLite Database Integration als isolier
 
 **Serverprüfung am 29.12.2026**
 
-Auf Infomaniak läuft WordPress 7.2 mit PHP 8.4 und einer separaten MariaDB-Datenbank. Die Zeitzone ist Europe/Zurich. Über die temporäre HTTPS-Adresse wurden die Startseite und der Look-Finder getestet. Die Kombination «Fantasy» und «Natürlich» mit den Gefühlen «Leicht» und «Ruhig» ergab ein Moodboard und wurde ins Kontaktformular übernommen. Es wurde keine Nachricht versendet.
+Auf Infomaniak läuft WordPress 7.2 mit PHP 8.4 und einer separaten MariaDB-Datenbank. Die Zeitzone ist Europe/Zurich. Über die temporäre HTTPS-Adresse wurden die Startseite und der Look-Finder getestet. Die Kombination «Fantasy» und «Natürlich» mit den Gefühlen «Leicht» und «Ruhig» ergab ein Moodboard und wurde ins Kontaktformular übernommen. Bei diesem ersten Aufruf ohne freie Termine wurde keine Nachricht versendet.
 
-**Offen** sind die Prüfung der Feiertage im Live-Kalender und die Zustellung der Buchungsmails. Die Vorschauadresse kann sich ändern und sollte vor der Abgabe erneut geprüft werden. Persönliches Feedback aus Coachings ist hier nicht vorausgesetzt. Als spätere Erweiterung ist eine geschützte Kundengalerie mit Favoriten und Downloads vorgesehen.
+**Buchungstest auf Infomaniak am 29.12.2026**
+
+| Prüfschritt | Ergebnis |
+| --- | --- |
+| Termine anlegen | Vier Testzeiten freigegeben. Eine zweite Freigabe desselben Zeitpunkts wurde abgewiesen. Für den 1. Januar 2027 zeigte die Verwaltung den Hinweis «Neujahrstag». |
+| Auswahl prüfen | Die Navigation zwischen Februar und März zeigte die passenden Tage und Uhrzeiten. Ohne Uhrzeit forderte das Formular zur Auswahl auf. |
+| Anfrage mit Look | «Fantasy», «Leicht» und «Ruhig» sowie das Signature-Shooting wurden mit der Anfrage gespeichert. Der Status war «offen». |
+| Doppelbuchung | Ein zweiter Tab mit der ursprünglich freien Uhrzeit erhielt eine Konfliktmeldung. Die erste Buchung blieb erhalten. Die andere Uhrzeit am selben Tag blieb frei. |
+| Bestätigung und Absage | Die Bestätigung hielt den Termin belegt. Nach der Absage waren die Kontaktdaten und Wünsche aus der Terminzeile entfernt und alle vier Testzeiten wieder frei. |
+| Mailversand | Beim ersten Durchlauf blieb die Anfrage trotz Versandfehler gespeichert. Nach der Korrektur des PHP-Absenders meldete WordPress im zweiten Durchlauf mit dem Angebot «Porträt» für Anfrage, Bestätigung und Absage jeweils eine erfolgreiche Übergabe beider Nachrichten. |
+
+Für den Versandtest wurden beide Rollen mit derselben Projektadresse geprüft. Die Ankunft im Postfach ist damit noch nicht bestätigt. Ein separater lokaler Test mit abgefangenem Versand prüfte die sechs Nachrichten auf Empfängerrollen, Betreff, Zeit und Verwaltungslink. Die abgewiesene Doppelbuchung löste keine weitere Nachricht aus.
+
+Die Vorschauadresse kann sich ändern und sollte vor der Abgabe erneut geprüft werden. Persönliches Feedback aus Coachings ist hier nicht vorausgesetzt. Als spätere Erweiterung ist eine geschützte Kundengalerie mit Favoriten und Downloads vorgesehen.
 
 ## Bild- und Schriftquellen
 
