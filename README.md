@@ -2,6 +2,10 @@
 
 **Interaktive Medien V · FHGR · Herbstsemester 2026**
 
+[Website öffnen](https://sv3l19cmjtm.preview.infomaniak.website/) · [Look-Finder ausprobieren](https://sv3l19cmjtm.preview.infomaniak.website/look-finder/)
+
+Die Infomaniak-Vorschau zeigt das Studienprojekt mit Beispielbildern. Bitte keine persönlichen Daten eingeben. Ohne freigegebene Termine übernimmt das Kontaktformular die Auswahl aus dem Look-Finder. Die Kalenderansicht mit Testdaten ist unten abgebildet.
+
 Wie lässt sich ein Porträt planen, wenn jemand noch nicht weiss, wie das Bild aussehen soll? Im Look-Finder wählen Besucherinnen und Besucher zuerst eine Bildwelt und dann das gewünschte Gefühl. Aus dieser Kombination entsteht ein visueller Vorschlag, den sie direkt zur Terminanfrage mitnehmen können. Wer schon eine konkrete Idee hat, gelangt von der Startseite direkt zum Kalender.
 
 ![Startseite mit Titelbild, Navigation und Einstieg in die Buchung](screenshot.jpg)
@@ -74,7 +78,11 @@ Lokal mit PHP 8.4, WordPress 7.2 und der SQLite Database Integration als isolier
 | Backend | Doppelten Zeitpunkt und Doppelbuchung zurückgewiesen. Bestätigung, Schutz vor veralteten Aktionen, Absage, Freigabe und Löschen getestet. |
 | Ausfall der Feiertags-API | Warnung sichtbar, Verwaltung weiterhin verfügbar. |
 
-**Noch auf der Zielumgebung zu prüfen** sind die MySQL- oder MariaDB-Installation, die Live-Feiertage, die Zustellung an beide Postfächer und der Zugriff über die endgültige HTTPS-Adresse. Persönliches Feedback aus Coachings ist hier nicht vorausgesetzt. Als spätere Erweiterung ist eine geschützte Kundengalerie mit Favoriten und Downloads vorgesehen.
+**Serverprüfung am 29.12.2026**
+
+Auf Infomaniak läuft WordPress 7.2 mit PHP 8.4 und einer separaten MariaDB-Datenbank. Die Zeitzone ist Europe/Zurich. Über die temporäre HTTPS-Adresse wurden die Startseite und der Look-Finder getestet. Die Kombination «Fantasy» und «Natürlich» mit den Gefühlen «Leicht» und «Ruhig» ergab ein Moodboard und wurde ins Kontaktformular übernommen. Es wurde keine Nachricht versendet.
+
+**Offen** sind die Prüfung der Feiertage im Live-Kalender und die Zustellung der Buchungsmails. Die Vorschauadresse kann sich ändern und sollte vor der Abgabe erneut geprüft werden. Persönliches Feedback aus Coachings ist hier nicht vorausgesetzt. Als spätere Erweiterung ist eine geschützte Kundengalerie mit Favoriten und Downloads vorgesehen.
 
 ## Bild- und Schriftquellen
 
