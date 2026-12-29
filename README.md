@@ -93,7 +93,9 @@ Auf Infomaniak läuft WordPress 7.2 mit PHP 8.4 und einer separaten MariaDB-Date
 | Bestätigung und Absage | Die Bestätigung hielt den Termin belegt. Nach der Absage waren die Kontaktdaten und Wünsche aus der Terminzeile entfernt und alle vier Testzeiten wieder frei. |
 | Mailversand | Beim ersten Durchlauf blieb die Anfrage trotz Versandfehler gespeichert. Nach der Korrektur des PHP-Absenders meldete WordPress im zweiten Durchlauf mit dem Angebot «Porträt» für Anfrage, Bestätigung und Absage jeweils eine erfolgreiche Übergabe beider Nachrichten. |
 
-Für den Versandtest wurden beide Rollen mit derselben Projektadresse geprüft. Die Ankunft im Postfach ist damit noch nicht bestätigt. Ein separater lokaler Test mit abgefangenem Versand prüfte die sechs Nachrichten auf Empfängerrollen, Betreff, Zeit und Verwaltungslink. Die abgewiesene Doppelbuchung löste keine weitere Nachricht aus.
+**Zustellung bestätigt.** Im FHGR-Postfach sind alle sechs Testmails angekommen. Für Anfrage, Bestätigung und Absage ging jeweils eine Nachricht für die buchende Person und eine für das Studio ein. Beide Rollen verwendeten im Test dieselbe Adresse.
+
+Ein separater lokaler Test mit abgefangenem Versand prüfte die sechs Nachrichten auf Empfängerrollen, Betreff, Zeit und Verwaltungslink. Die abgewiesene Doppelbuchung löste keine weitere Nachricht aus.
 
 Die Vorschauadresse kann sich ändern und sollte vor der Abgabe erneut geprüft werden. Persönliches Feedback aus Coachings ist hier nicht vorausgesetzt. Als spätere Erweiterung ist eine geschützte Kundengalerie mit Favoriten und Downloads vorgesehen.
 
