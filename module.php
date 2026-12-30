@@ -193,8 +193,8 @@ function fi_question(){?>
     <small>Wie ich mit deinen Angaben umgehe, steht in der <a class="link" href="<?=fi_url('datenschutz')?>">Datenschutzerklärung</a>.</small>
     <p>Du möchtest einen Termin? &nbsp; <a class="link" href="<?=fi_url('termin')?>">Direkt buchen</a></p></div>
 
-    <div hidden id="sent" tabindex="-1"><h1>Danke, <span></span>.<br>Deine Nachricht ist da.</h1>
-    <p>Ich lese sie selbst und melde mich per E-Mail bei dir. Bis dahin kannst du dich in Ruhe umsehen.</p>
+    <div hidden id="sent" tabindex="-1"><h1>Danke, <span></span>.<br>Deine Nachricht wurde versendet.</h1>
+    <p>Ich antworte dir per E-Mail. Falls du keine Antwort erhältst, melde dich bitte nochmals.</p>
     <div class="actions"><a class="link" href="<?=fi_url('portfolio')?>">Portfolio ansehen</a><a class="link" href="<?=fi_url('look')?>">Look finden</a></div></div></div>
 </section>
 <?php }

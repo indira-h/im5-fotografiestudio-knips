@@ -201,7 +201,10 @@
     question.noValidate=true;
     const required=[question.elements.person,question.elements.email,question.elements.notes];
     for(const input of required)input.oninput=()=>{
-      if(input.getAttribute('aria-invalid')==='true')validate(input);
+      if(input.getAttribute('aria-invalid')==='true'){
+        validate(input);
+        if(!question.querySelector('[aria-invalid=true]'))$('#question [role=alert]').textContent='';
+      }
     };
     question.onsubmit=async e=>{
       e.preventDefault();
@@ -288,6 +291,7 @@
   }
   radios.forEach(b=>b.onchange=()=>{
     $('#offer-error').textContent='';
+    if(fields.slot.value && !form.querySelector('[aria-invalid=true]'))err.textContent='';
     summary();
   });
   function showHours(day,available) {
@@ -363,7 +367,12 @@
   const contacts=[fields.person,fields.email,fields.phone];
   for (const input of contacts) {
     input.onblur=()=>validate(input);
-    input.oninput=()=>{if(input.getAttribute('aria-invalid')==='true')validate(input);};
+    input.oninput=()=>{
+      if(input.getAttribute('aria-invalid')==='true'){
+        validate(input);
+        if(!form.querySelector('[aria-invalid=true]') && fields.offer.value && fields.slot.value)err.textContent='';
+      }
+    };
   }
   form.noValidate=true;
   form.onsubmit=async e=>{
@@ -419,7 +428,7 @@
       const date=new Date(time.slice(0,10)+'T12:00:00').toLocaleDateString('de-CH',
         {weekday:'long',day:'numeric',month:'long',year:'numeric'});
       $('#success p').textContent=date+' um '+time.slice(11,16)+' Uhr ist für dich reserviert. '+(reply.data.mail?
-        'Eine E-Mail mit allen Angaben ist unterwegs. Sobald ich den Termin bestätigt habe, hörst du nochmals von mir.':
+        'Deine Anfrage ist gespeichert. Die Bestätigung folgt separat per E-Mail. Falls du keine Nachricht erhältst, frag bitte beim Studio nach und buche nicht erneut.':
         'Der Mailversand hat nicht vollständig geklappt. Bitte frage beim Studio nach und buche nicht nochmals.');
       for(const id of ['#booking-offer','#look-summary dd','#feel-summary dd']){
         const entry=$(id).parentElement;

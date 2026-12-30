@@ -1,7 +1,7 @@
 /*
 Theme Name: Fotografie Indira
 Description: Portfolio, Look-Finder und Shooting-Termine · IM5 FHGR
-Version: 1.3.0
+Version: 1.3.1
 Requires PHP: 8.1
 Text Domain: fotografie-indira
 */
@@ -216,8 +216,7 @@ details p{margin:0 40px 24px 0;color:var(--soft)}
 #booking{display:grid;grid-template-columns:1.8fr 1fr;column-gap:clamp(48px,6vw,96px);align-items:start;margin-top:56px}
 fieldset{border:none;min-width:0}
 fieldset+fieldset{margin-top:56px}
-legend{margin-bottom:20px;padding:0;float:left;width:100%}
-legend+*{clear:both}
+legend{margin-bottom:20px;padding:0;width:100%}
 .options,.contacts{display:grid;gap:16px}
 .contacts{grid-template-columns:repeat(2,minmax(0,1fr))}
 .option{border:1px solid #b4acad;cursor:pointer;padding:16px 20px;display:grid;align-content:start;
@@ -229,7 +228,7 @@ legend+*{clear:both}
 .offer-title{--size:22px}
 #month{--size:24px}
 .calendar{max-width:620px}
-.calendar .apart{gap:8px}
+.calendar .apart{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:4px;text-align:center}
 .calendar button{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px}
 #prev,#next{width:44px}
 #prev:after,#next:after{content:"";width:10px;height:10px;border:solid var(--wine);border-width:0 0 1.5px 1.5px;transform:rotate(45deg)}
@@ -488,7 +487,6 @@ textarea[aria-invalid=true]{border-color:var(--error)}
 #review:has(#look-summary:not([hidden])) dd small{display:none}
 @media(max-width:720px){.feature.contact>img{object-position:center 53%}}
 @media(min-width:936px) and (max-height:680px){#review{position:static}}
-#month{--size:24px}
 #days>*:not(strong){width:100%;height:auto;aspect-ratio:1;min-height:0}
 #days{gap:clamp(4px,.6vw,10px)}
 @media(max-width:935px){
