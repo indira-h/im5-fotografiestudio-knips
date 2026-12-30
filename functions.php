@@ -1,6 +1,7 @@
 <?php
 defined('ABSPATH') || exit;
 require_once __DIR__.'/termine.php';
+require_once __DIR__.'/looks.php';
 
 add_action('after_setup_theme', function () {
     add_theme_support('title-tag');
@@ -76,36 +77,7 @@ add_action('after_switch_theme',function(){
         $pages[$key]=fi_make('page',$name,str_replace('\\n',"\n",$copy[$key]??''),count($pages));
     }
     add_option('fi_pages',$pages);
-    $a=fi_make('fi_angebot','Porträt','Ein Shooting für Bilder, die nach dir aussehen.',0,'natur');
-    $b=fi_make('fi_angebot','Signature-Shooting mit Styling','Mit Styling und gemeinsamer Vorbereitung deines Looks.',1,'krone');
-    $worlds=[
-        ['Fantasy','Feen, Hexen, Vampire','Ein verwunschener Wald, fliessender Stoff und ein Hauch von Magie.','fantasy',$b],
-        ['Königlich','Samt, Gold, grosse Roben','Warme Goldtöne und schwere Stoffe rahmen dein Gesicht ein.','krone',$b],
-        ['Zart','Leicht und romantisch','Durchscheinende Stoffe und weiches Licht zeichnen feine Konturen.','zart',$a],
-        ['Natürlich','Draussen und ungestellt','Wir folgen dem Tageslicht und lassen dem Wind freien Lauf.','natur',$a],
-        ['Kraftvoll','Klar, dunkel, markant','Kontraste und ein direkter Blick geben dir Raum.','stark',$a],
-        ['Glamour','Glanz und Abendlicht','Satte Farben und kleine Lichtreflexe bringen dein Styling zum Leuchten.','glamour',$b]
-    ];
-    foreach($worlds as $i=>[$name,$short,$text,$img,$offer]){
-        $id=fi_make('fi_welt',$name,$text,$i,$img);
-        wp_update_post(['ID'=>$id,'post_excerpt'=>$short]);
-        update_post_meta($id,'_fi_offer',$offer);
-    }
-    $feel=['Leicht'=>'Wir halten Bewegung fest.','Verspielt'=>'Du probierst spontan neue Gesten aus.','Ruhig'=>'Wir nehmen uns Zeit für stille Momente.','Stark'=>'Wir arbeiten mit einer aufrechten Haltung.','Verletzlich'=>'Nähe entsteht in deinem Tempo.','Geheimnisvoll'=>'Schatten lassen einen Teil der Geschichte offen.'];
-    $i=0;
-    foreach($feel as $name=>$text)fi_make('fi_gefuehl',$name,$text,$i++);
-    foreach([
-        ['Im Freien','Porträt','natur','Ein später Nachmittag zwischen Wiese und Wasser.','see,licht'],
-        ['Abendlicht','Signature','glamour','Wenn die letzten warmen Farben auf dunkle Schatten treffen.','krone,gras'],
-        ['Hinter Glas','Porträt','zart','Spitze, Reflexe und feine Linien verändern den Blick auf ein Gesicht.','detail,stark'],
-        ['Waldwesen','Signature','fantasy','Eine Geschichte aus Laub und Gold.','krone,natur'],
-        ['Konturen','Porträt','stark','Eine Bewegung bleibt als zweite Silhouette stehen.','detail,see'],
-        ['Aus Gold','Signature','krone','Zwischen Samt, Licht und einem stillen Blick.','fantasy,glamour']
-    ] as $i=>[$name,$cat,$image,$desc,$gallery]){
-        $id=fi_make('fi_serie',$name,$desc,$i,$image);
-        wp_set_object_terms($id,$cat,'fi_genre');
-        update_post_meta($id,'_fi_examples',$gallery);
-    }
+    fi_knips(true);
     flush_rewrite_rules(false);
 });
 add_action('customize_register',function($wp){
@@ -133,6 +105,6 @@ add_action('save_post',function($id){
 function fi_contact(){
     $email=get_theme_mod('fi_contact');
     if(is_email($email))echo '<a href="mailto:'.esc_attr($email).'">'.esc_html($email).'</a>';
-    else echo '<a href="'.fi_url('termin').'">Kontakt &amp; Termine</a>';
+    else echo '<a href="'.fi_url('kontakt').'">Kontakt</a>';
 }
 

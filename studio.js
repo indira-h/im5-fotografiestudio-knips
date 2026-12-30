@@ -3,7 +3,7 @@
   const $ = selector => document.querySelector(selector);
   const all = selector => Array.from(document.querySelectorAll(selector));
   const params = new URLSearchParams(location.search);
-  const key = 'fotografie-indira-look';
+  const key = 'knips-look-v2';
   const menu = $('.menu');
   const header = $('.top');
   header.classList.add('interactive');
@@ -69,67 +69,102 @@
       steps[n].querySelector('h1').focus({preventScroll:true});
       window.scrollTo(0,0);
     }
-    function choices(selector, list, limit, minimum, button, output) {
+    function choices(selector, list, output) {
       const controls = all(selector);
       function update() {
         for (const item of controls) {
           const index = list.indexOf(item);
-          item.disabled = index === -1 && list.length === limit;
           item.setAttribute('aria-pressed',index !== -1);
           item.querySelector('.frame')?.setAttribute('data-order',index+1);
         }
-        button.disabled = list.length < minimum;
-        output.textContent = list.length+' von '+limit+' ausgewählt';
+        output.className = 'counter';
+        output.textContent = list.length ? list.length+' von 2 ausgewählt' : '';
       }
       for (const item of controls) item.onclick = () => {
         const index = list.indexOf(item);
         if (index !== -1) list.splice(index,1);
-        else if (list.length < limit) list.push(item);
+        else if (list.length < 2) list.push(item);
+        else {
+          output.className='limit';
+          output.textContent='Zwei sind genug. Nimm zuerst eine Auswahl weg, dann kannst du eine andere antippen.';
+          output.scrollIntoView({block:'nearest'});
+          return;
+        }
         update();
       };
       update();
       return controls;
     }
-    const tiles = choices('button.world',worlds,2,1,next,$('#n-world'));
-    choices('.feelings button',feelings,3,2,result,$('#n-feel'));
+    const tiles = choices('button.world',worlds,$('#n-world'));
+    const energyTiles=choices('.feelings button',feelings,$('#n-feel'));
     tiles.find(b => b.dataset.id === params.get('welt'))?.click();
+    if(params.has('editlook')){
+      try{
+        const draft=JSON.parse(sessionStorage.getItem(key));
+        if(draft && Date.now()-draft.time<3600000){
+          draft.worlds.forEach(id=>tiles.find(t=>t.dataset.id===id)?.click());
+          draft.feel.forEach(id=>energyTiles.find(t=>t.dataset.id===id)?.click());
+          $('#ideas').value=draft.notes;
+        }
+      }catch{}
+    }
     const nameOf = b => b.querySelector('.label').textContent;
     const photos = () => worlds.map(b => b.querySelector('img')).filter(Boolean);
-    // Alternierend ergänzen, ohne das gleiche Foto zweimal zu zeigen.
-    function collage() {
-      const chosen = photos();
-      const extras = worlds.map(b => [...b.querySelector('template').content.querySelectorAll('img')]);
-      for (let i=0;i<3;i++) {
-        for (const set of extras) {
-          const photo = set[i];
-          if (photo && chosen.length<4 && !chosen.some(p=>p.src===photo.src)) chosen.push(photo);
-        }
-      }
-      $('#mood').replaceChildren(...chosen.map(p=>p.cloneNode(true)));
+    function need(output, message) {
+      output.className='error';
+      output.textContent=message;
+    }
+    function pair(world, feeling) {
+      const template=[...world.querySelectorAll('template')].find(t=>t.dataset.key===feeling.dataset.key);
+      return {
+        scene:template?.dataset.scene || world.dataset.text,
+        end:template?.dataset.end || feeling.querySelector('small').textContent,
+        photo:template?.content.querySelector('img')
+      };
+    }
+    function collage(first,last) {
+      const chosen=new Map();
+      const add=photo=>{
+        if(photo && chosen.size<4) chosen.set(photo.src, photo.cloneNode(true));
+      };
+      add(first.photo);
+      add(last.photo);
+      photos().forEach(add);
+      for(const feeling of feelings) for(const world of worlds) add(pair(world,feeling).photo);
+      for(const world of worlds) world.querySelectorAll('template').forEach(t=>add(t.content.querySelector('img')));
+      $('#mood').replaceChildren(...chosen.values());
     }
     header.classList.add('focused');
     $('footer').hidden = true;
     next.onclick = () => {
+      if (!worlds.length) return need($('#n-world'),'Nimm mindestens eine Seite, dann geht es weiter.');
       const image = photos()[0];
       $('#portrait').replaceChildren(...(image ? [image.cloneNode(true)] : []));
       show(1);
     };
     all('[data-back]').forEach(button=>button.onclick=()=>show(stage-1));
     result.onclick = () => {
-      collage();
+      if (!feelings.length) return need($('#n-feel'),'Nimm mindestens eine Ausstrahlung, dann geht es weiter.');
+      const first=pair(worlds[0],feelings[0]);
+      const last=pair(worlds.at(-1),feelings.at(-1));
+      collage(first,last);
       $('#result-title').textContent = worlds.map(nameOf).join(' und ');
-      $('#mood-text').textContent = worlds.map(b=>b.dataset.text).join(' ');
-      $('#feeling-copy').textContent = feelings.map(b=>b.querySelector('small').textContent).join(' ');
-      $('#feel-text').textContent = feelings.map(nameOf).join(' · ');
+      $('#result-title').classList.toggle('single',worlds.length===1);
+      $('#mood-text').textContent = [first.scene, worlds.length===2?'Und danach: '+last.scene:'',last.end].filter(Boolean).join(' ');
+      $('#feel-text').textContent = 'mit '+feelings.map(nameOf).join(' und ');
       offer = worlds[0].dataset.offer;
       const recommendations = all('[data-recommend]');
       recommendations.forEach(box=>box.hidden=box.dataset.recommend!==offer);
       $('#no-match').hidden = recommendations.some(box=>!box.hidden);
+      for (const p of all('.reason')) {
+        p.dataset.short ||= p.textContent;
+        p.textContent = worlds.length===2?'Vorgeschlagen, weil du '+nameOf(worlds[0])+' zuerst gewählt hast.':p.dataset.short;
+      }
       show(2);
     };
     book.onclick = e => {
       const data = {worlds:worlds.map(b=>b.dataset.id),feel:feelings.map(b=>b.dataset.id),
-        offer,notes:$('#ideas').value,title:[...worlds,...feelings].map(nameOf).join(' · '),time:Date.now()};
+        sides:worlds.map(nameOf).join(' und '),energy:feelings.map(nameOf).join(' und '),offer,notes:$('#ideas').value,title:[...worlds,...feelings].map(nameOf).join(' · '),time:Date.now()};
       try { sessionStorage.setItem(key,JSON.stringify(data)); }
       catch {
         if (!confirm('Dein Browser blockiert die Übernahme. Ohne gespeicherten Look weiter?')) e.preventDefault();
@@ -146,22 +181,39 @@
           question.elements.notes.value=(draft.title+'\n'+draft.notes).slice(0,2000);
       } catch {}
     }
+    question.noValidate=true;
+    const required=[question.elements.person,question.elements.email,question.elements.notes];
+    for(const input of required)input.oninput=()=>{
+      if(input.getAttribute('aria-invalid')==='true')validate(input);
+    };
     question.onsubmit=async e=>{
       e.preventDefault();
-      const status=$('#question [role=status]'), send=$('#question button');
+      const status=$('#question [role=alert]'), send=$('#question button');
+      const errors=required.filter(input=>!validate(input));
+      if(errors.length){
+        status.textContent='Deine Nachricht ist noch nicht weg. Bitte prüfe die markierten Angaben. Dein Text bleibt stehen.';
+        errors[0].focus();
+        return;
+      }
+      status.textContent='';
       send.disabled=true;
+      send.textContent='Wird gesendet …';
       try {
         const response=await fetch(question.getAttribute('action'),{method:'POST',body:new FormData(question)});
         const reply=await response.json();
         status.textContent=reply.data.message;
         if(reply.success) {
+          $('#sent span').textContent=question.elements.person.value.trim().split(/\s+/)[0];
           question.reset();
+          $('#write').hidden=true;
+          $('#sent').hidden=false;
+          $('#sent').focus();
           try { sessionStorage.removeItem(key); } catch {}
         } else send.disabled=false;
       } catch {
         status.textContent='Keine eindeutige Antwort. Bitte prüfe deine Verbindung.';
         send.disabled=false;
-      }
+      } finally {send.textContent='Nachricht senden';}
     };
   }
   const form = $('#booking');
@@ -175,7 +227,15 @@
       fields.feel.value = look.feel.join(',');
       fields.notes.value = look.notes;
       $('#look-summary').hidden = false;
-      $('#look-summary dd').textContent = look.title;
+      $('#feel-summary').hidden = false;
+      $('#edit-look').hidden = false;
+      $('#edit-look').onclick=()=>{
+        look.notes=fields.notes.value;
+        try{sessionStorage.setItem(key,JSON.stringify(look));}catch{}
+      };
+      $('#unsure').hidden = true;
+      $('#look-summary dd').textContent = look.sides;
+      $('#feel-summary dd').textContent = look.energy;
     } else look = null;
   }
   const radios = all('input[name="offer"]');
@@ -206,7 +266,7 @@
       const facts=label.querySelector('small').cloneNode(true);
       $('#booking-offer').append(facts);
     }
-    $('#booking-day').textContent = pickedDay ? pickedDay.split('-').reverse().join('.') : 'Noch offen';
+    $('#booking-day').textContent = pickedDay ? new Date(pickedDay+'T12:00:00').toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long',year:'numeric'}) : 'Noch offen';
     $('#booking-hour').textContent = record ? record.starts.slice(11,16)+' Uhr' : 'Noch offen';
     const preview = all('template[data-world]').find(el=>el.dataset.world===look?.worlds[0]) ||
                     all('template[data-preview]').find(el=>el.dataset.preview===choice?.value);
@@ -219,7 +279,7 @@
     summary();
   });
   function showHours(day,available) {
-    const timeButtons=available.map(s=>button(s.starts.slice(11,16)+' Uhr', b=>{
+    const timeButtons=available.map(s=>button(s.starts.slice(11,16), b=>{
       fields.slot.value=s.id;
       all('#hours button').forEach(el=>el.setAttribute('aria-pressed',el===b));
       err.textContent='';
@@ -246,8 +306,10 @@
     $('#prev').disabled=current===0;
     $('#next').disabled=current>=months.length-1;
     if(!months.length){
-      $('#month').textContent='Keine freien Termine mehr';
-      $('#day').textContent='Bitte lade die Seite neu.';
+      $('.calendar').hidden=true;
+      $('#no-times').hidden=false;
+      $('#personal').hidden=true;
+      $('.submit').hidden=true;
       $('#send').disabled=true;
       return;
     }
@@ -276,9 +338,10 @@
   function validate(input) {
     const value=input.value.trim();
     let message='';
-    if (input.name==='person' && !value) message='Gib bitte deinen Namen ein.';
+    if (input.name==='person' && !value) message='Bitte gib deinen Namen ein.';
     if (input.name==='email' && (!input.validity.valid || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)))
-      message='Gib eine gültige E-Mail-Adresse ein.';
+      message='Die Adresse ist unvollständig, zum Beispiel name@example.ch.';
+    if (input.name==='notes' && !value) message='Bitte schreib mir eine Nachricht.';
     if (input.name==='phone' && value && !/^[+0-9 ()./-]{5,40}$/.test(value))
       message='Prüfe bitte die Telefonnummer oder lass das Feld leer.';
     $('#'+input.name+'-error').textContent=message;
@@ -298,19 +361,21 @@
       $('#offer-error').textContent='Wähle bitte ein Angebot.';
       invalid=radios[0];
     }
+    if(!months.length)return;
     if(!fields.slot.value){
       $('#slot-error').textContent=pickedDay?'Wähle bitte eine Uhrzeit.':'Wähle bitte einen Tag und eine Uhrzeit.';
       invalid ||= $('#hours button') || $('#days button');
     }
     for (const input of contacts) if(!validate(input)) invalid ||= input;
     if(invalid){
+      err.textContent='Dein Termin ist noch nicht gebucht. Bitte prüfe die markierten Angaben. Deine Eingaben bleiben erhalten.';
       invalid.focus();
       return;
     }
     const send=$('#send');
     send.disabled=true;
     err.textContent='';
-    send.textContent='Anfrage wird gesendet …';
+    send.textContent='Wird gesendet …';
     const data=new FormData(form);
     try {
       const response=await fetch(form.getAttribute('action'),{method:'POST',body:data});
@@ -319,27 +384,46 @@
         if(response.status===409){
           slots=slots.filter(s=>String(s.id)!==data.get('slot'));
           months=[...new Set(slots.map(s=>s.starts.slice(0,7)))];
-          current=0;
-          month();
+          const sameDay=slots.filter(s=>s.starts.startsWith(pickedDay));
+          current=Math.max(0,months.indexOf(pickedDay.slice(0,7)));
+          const active=$('#days button[aria-pressed=true]');
+          if(sameDay.length && active)showHours(active,sameDay);
+          else month();
+          $('#booking-hour').textContent='Bitte neu wählen';
         }
         err.textContent=reply.data.message;
+        if(response.status!==409)err.scrollIntoView({block:'center'});
         if(response.status===409){
           $('#slot-error').textContent=reply.data.message;
-          $('#days button')?.focus();
+          ($('#hours button') || $('#days button') || $('#slot-error')).focus();
         }
         return;
       }
       form.hidden=true;
       try {sessionStorage.removeItem(key);} catch {}
       $('.booking-page > h1').hidden=true;
-      $('#success h3').textContent=reply.data.date;
-      $('#success p').textContent=(reply.data.mail?
-        'Deine Anfrage ist vorgemerkt. Du bekommst eine E-Mail, die verbindliche Zusage folgt separat.':
-        'Gespeichert. Der Mailversand hat nicht vollständig geklappt. Bitte frage beim Studio nach und buche nicht nochmals.');
+      $('#success h1 span').textContent=data.get('person').trim().split(/\s+/)[0];
+      const time=slots.find(s=>String(s.id)===data.get('slot')).starts;
+      const date=new Date(time.slice(0,10)+'T12:00:00').toLocaleDateString('de-CH',
+        {weekday:'long',day:'numeric',month:'long',year:'numeric'});
+      $('#success p').textContent=date+' um '+time.slice(11,16)+' Uhr ist für dich reserviert. '+(reply.data.mail?
+        'Eine E-Mail mit allen Angaben ist unterwegs. Sobald ich den Termin bestätigt habe, hörst du nochmals von mir.':
+        'Der Mailversand hat nicht vollständig geklappt. Bitte frage beim Studio nach und buche nicht nochmals.');
+      for(const id of ['#booking-offer','#look-summary dd','#feel-summary dd']){
+        const entry=$(id).parentElement;
+        if(entry.hidden)continue;
+        const copy=entry.cloneNode(true);
+        copy.removeAttribute('id');
+        copy.querySelector('dd').removeAttribute('id');
+        copy.querySelector('small')?.remove();
+        $('#success dl').append(copy);
+      }
+      form.reset();
       $('#success').hidden=false;
       $('#success').focus();
     } catch {
       err.textContent='Keine eindeutige Antwort. Bitte prüfe vor einer weiteren Anfrage deine E-Mails oder kontaktiere das Studio.';
-    } finally {send.textContent="Termin anfragen";send.disabled=!months.length;}
+      err.scrollIntoView({block:'center'});
+    } finally {send.textContent="Termin buchen";send.disabled=!months.length;}
   };
 })();

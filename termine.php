@@ -67,13 +67,16 @@ function fi_guard(){
 }
 add_action('wp_ajax_fi_contact','fi_contact_request');
 add_action('wp_ajax_nopriv_fi_contact','fi_contact_request');
+function fi_comfort(){return ['Musik','Reden und lachen','Ruhe','Bewegung','Eine Freundin dabei'];}
 function fi_contact_request(){
     fi_guard();
+    $person=sanitize_text_field(fi_input('person'));
+    if(!$person || mb_strlen($person)>100)fi_error('Gib bitte deinen Namen ein.');
     $email=fi_input('email');
     $text=sanitize_textarea_field(fi_input('notes'));
     if(!is_email($email)||strlen($email)>190||!$text||mb_strlen($text)>2000)fi_error('Bitte prüfe deine E-Mail und Nachricht.');
     $studio=get_theme_mod('fi_contact')?:get_option('admin_email');
-    if(!wp_mail($studio,'Terminanfrage ohne Datum',"Antwort an: ".$email."\n\n".$text))fi_error('Die Nachricht konnte nicht versendet werden. Bitte versuche es später erneut.',500);
+    if(!wp_mail($studio,'Fotografiestudio Knips · Kontaktformular',"Nachricht von ".$person."\nAntwort an: ".$email."\n\n".$text))fi_error('Die Nachricht konnte nicht versendet werden. Bitte versuche es später erneut.',500);
     wp_send_json_success(['message'=>'Danke für deine Nachricht. Ich melde mich per E-Mail.']);
 }
 function fi_book(){
@@ -86,15 +89,19 @@ function fi_book(){
     $offers=wp_list_pluck(fi_items('angebot'),'post_title','ID');
     $offer=$offers[fi_input('offer')]??'';
     $worlds=fi_titles('worlds','welt',2);
-    $feel=fi_titles('feel','gefuehl',3);
+    $feel=fi_titles('feel','gefuehl',2);
     if(!$offer || !$name || mb_strlen($name)>100 || !is_email($mail) || strlen($mail)>190 || mb_strlen($notes)>2000 || ($phone && !preg_match('/^[+0-9 ().\/-]{5,40}$/D',$phone)))fi_error('Prüfe bitte Angebot, Name, E-Mail und gegebenenfalls die Telefonnummer.');
-    if($worlds===false||$feel===false||($worlds && count($feel)<2)||(!$worlds && $feel))fi_error('Dein Look ist nicht mehr verfügbar. Bitte wähle ihn erneut.');
+    if($worlds===false||$feel===false||($worlds && !$feel)||(!$worlds && $feel))fi_error('Dein Look ist nicht mehr verfügbar. Bitte wähle ihn erneut.');
+    $choices=$_POST['comfort']??[];
+    if(!is_array($choices) || count($choices)>count(fi_comfort()))fi_error('Prüfe bitte deine Wünsche.');
+    foreach($choices as $item)if(!in_array($item,fi_comfort(),true))fi_error('Prüfe bitte deine Wünsche.');
+    if($choices)$notes=trim($notes."\n\nDas hilft mir: ".implode(', ',array_unique($choices)));
     $id=absint(fi_input('slot'));
     $table=fi_table();
     // Vergleich und Reservierung sind ein einziges UPDATE. Nur eine Anfrage kann die freie Zeile ändern.
     $ok=$wpdb->query($wpdb->prepare("UPDATE $table SET status='offen',revision=revision+1,person=%s,email=%s,phone=%s,offer=%s,notes=%s,mood=%s WHERE id=%d AND status='frei' AND starts>%s",$name,$mail,$phone,$offer,$notes,implode(' · ',array_merge($worlds,$feel)),$id,fi_now()));
     if($ok===false)fi_error('Die Speicherung ist fehlgeschlagen. Bitte kontaktiere das Studio.',500);
-    if(!$ok)fi_error('Dieser Termin ist inzwischen vergeben oder abgelaufen. Wähle bitte einen anderen.',409);
+    if(!$ok)fi_error('Diese Zeit ist gerade vergeben. Wähle eine andere Uhrzeit. Deine Angaben bleiben erhalten.',409);
     $row=$wpdb->get_row($wpdb->prepare("SELECT * FROM $table WHERE id=%d",$id));
     $sent=fi_notify($row,'offen');
     wp_send_json_success(['date'=>fi_display($row->starts),'mail'=>$sent]);

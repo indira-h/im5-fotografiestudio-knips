@@ -1,7 +1,7 @@
 /*
 Theme Name: Fotografie Indira
 Description: Portfolio, Look-Finder und Shooting-Termine · IM5 FHGR
-Version: 1.1.0
+Version: 1.2.0
 Requires PHP: 8.1
 Text Domain: fotografie-indira
 */
@@ -91,11 +91,11 @@ footer a:not(.brand){font-size:15px;font-weight:400}
 .intro .actions{margin-top:22px}
 .explore{padding-block:clamp(64px,6.66vw,112px)}
 .explore p{max-width:580px;text-wrap:pretty}
-.worlds{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:32px clamp(12px,1.11vw,20px);margin-top:40px}
+.worlds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:32px clamp(12px,1.11vw,20px);margin-top:40px}
 .world,.series{display:block;text-align:left;min-width:0;align-self:start}
 .frame{position:relative;display:block;overflow:hidden;background:#e1dada}
 .frame img{height:100%}
-.world .frame{aspect-ratio:1/1.87}
+.world .frame{aspect-ratio:1/1.74}
 .world .label,.series h3{display:block;--size:clamp(21px,1.68vw,26px);margin:16px 0 4px}
 .world small{font-size:clamp(14px,1.04vw,16px)}
 .gallery{display:grid;align-items:start;gap:clamp(16px,1.66vw,28px);margin-top:32px}
@@ -196,7 +196,7 @@ details p{margin:0 40px 24px 0;color:var(--soft)}
 .feelings [aria-pressed=true],.feelings [aria-pressed=true] small{color:var(--wine)}
 .feelings button:disabled{opacity:.58}
 .feelings .label{--size:clamp(20px,1.62vw,24px)}
-.board{grid-template-columns:1.95fr 1fr;gap:5.5%}
+.board{grid-template-columns:1.38fr 1fr;gap:6%}
 .mood{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:1.15fr 1fr;gap:clamp(8px,1vw,16px);aspect-ratio:1.28}
 .mood img{min-height:0;height:100%}
 .mood img:first-child{grid-row:span 2}
@@ -204,7 +204,7 @@ details p{margin:0 40px 24px 0;color:var(--soft)}
 .mood img:only-child{grid-column:span 3}
 .mood img:nth-child(2):last-child{grid-row:span 2}
 .board h1{margin-top:12px}
-#feel-text{color:var(--wine);font-size:19px}
+#feel-text{font:clamp(24px,2.25vw,36px)/1.18 var(--display);margin:4px 0 24px;color:var(--wine)}
 #mood-text,#feeling-copy{max-width:38ch;text-wrap:pretty}
 .mood img[src*="/abend.avif"]{object-position:68% center}
 .wishes{border-top:1px solid var(--line);padding-top:56px;margin-top:72px;align-items:start}
@@ -220,8 +220,9 @@ fieldset{border:none;min-width:0}
 fieldset+fieldset{margin-top:56px}
 legend{margin-bottom:20px;padding:0;float:left;width:100%}
 legend+*{clear:both}
-.options,.contacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.option{border:1px solid #b4acad;cursor:pointer;padding:22px;display:grid;align-content:space-between;
+.options,.contacts{display:grid;gap:16px}
+.contacts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.option{border:1px solid #b4acad;cursor:pointer;padding:16px 20px;display:grid;align-content:start;
   grid-template-columns:auto 1fr;gap:14px 12px}
 .option:hover{border-color:var(--wine)}
 .option:has(:checked){background:var(--wash);color:var(--wine);border-color:var(--wine);box-shadow:inset 0 0 0 1px var(--wine)}
@@ -255,23 +256,23 @@ legend+*{clear:both}
 .contacts label,#question label{font-size:16px;font-weight:500}
 .submit p{max-width:55ch}
 .contacts span{font-weight:400;color:var(--soft)}
-input:not([type=radio]),textarea{width:100%;display:block;padding:12px 14px;background:#fffdfb;border:1px solid #b5abad;
+input:not([type=radio],[type=checkbox]),textarea{width:100%;display:block;padding:12px 14px;background:#fffdfb;border:1px solid #b5abad;
   font:400 17px/1.45 Hanken,Arial,sans-serif;resize:vertical;margin-top:6px}
-input:not([type=radio]):focus,textarea:focus{outline:1px solid var(--wine);outline-offset:0;border-color:var(--wine)}
+input:not([type=radio],[type=checkbox]):focus,textarea:focus{outline:1px solid var(--wine);outline-offset:0;border-color:var(--wine)}
 input[aria-invalid=true]:not([type=radio]){border-color:var(--error)}
 .error:not(:empty){margin-top:10px;color:var(--error);font-size:15px;font-weight:400}
 .error:empty,.prose:empty{display:none}
 .submit{margin-top:24px}
 .submit .link{font-size:inherit;padding:0}
 .submit .btn{margin-top:16px}
-#review{position:sticky;top:60px;grid-area:1/2/3/3}
+#review{position:sticky;top:24px;grid-area:1/2/3/3}
 .summary-image img{aspect-ratio:1.7;object-position:50% 36%}
 #review>div+div{padding:28px}
 #review h2{--size:28px}
 #review dl{font-size:16px;margin:16px 0 20px}
-#review dl>div{padding:13px 0;border-bottom:1px solid var(--line)}
+#review dl>div{display:block;padding:6px 0}
 #review dt{flex-shrink:0}
-#review dd{max-width:70%}
+#review dd{margin:0}
 #review dd small{margin-top:6px;font-size:14px}
 #success h3{margin:22px 0 8px;--size:24px}
 #question label{display:block;margin:20px 0}
@@ -284,19 +285,19 @@ input[aria-invalid=true]:not([type=radio]){border-color:var(--error)}
   .sense #portrait{aspect-ratio:4/5}
   .feelings{margin:24px 0}
   .feelings button{padding-block:13px}
-  #review{top:44px}
+  #review{top:14px}
 }
 @media(min-width:936px) and (max-height:760px){
   #review>div+div{padding:20px 24px}
   #review dl{margin-block:10px 12px}
-  #review dl>div{padding:10px 0}
+  #review dl>div{padding:4px 0}
   #review:has(#look-summary:not([hidden])) .summary-image img{aspect-ratio:2.25}
 }
 
 /* Mittlere Bildschirme */
 @media(max-width:1100px){
-  .worlds{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:18px}
-  .worlds .frame{aspect-ratio:3/4}
+  .worlds{column-gap:14px}
+  .worlds .frame{aspect-ratio:1/1.66}
   .intro{grid-template-columns:1.2fr 1fr}
   .row{grid-template-columns:1fr 1.2fr .65fr auto}
   .top nav{gap:20px}
@@ -308,7 +309,7 @@ input[aria-invalid=true]:not([type=radio]){border-color:var(--error)}
   #review>div+div{padding:22px}
   .option{padding:16px}
   .option small{grid-column:1/-1}
-  .board{grid-template-columns:1.5fr 1fr}
+  .board{grid-template-columns:1.1fr 1fr}
   .mood{aspect-ratio:1}
 }
 @media(max-width:935px){
@@ -437,3 +438,85 @@ input[aria-invalid=true]:not([type=radio]){border-color:var(--error)}
   #days{gap:3px}
   #hours{gap:8px}
 }
+
+/* Knips · Kontakt, Auswahl und Bestätigung */
+.notice,.limit{padding:18px 24px;background:var(--wash)}
+.missing{max-width:560px;padding-block:6vh}
+.missing .actions,.contact .actions{flex-wrap:wrap;margin-top:28px}
+.contact h1,#success h1{--size:clamp(38px,4.1vw,64px)}
+.contact>div:not(#portrait){max-width:560px;width:100%}
+.contact{align-items:start}
+.contact:has(#sent:not([hidden])){align-items:center}
+.contact small{margin:18px 0 32px}
+.contact small .link{font-size:inherit}
+.pair img:nth-child(3){grid-column:1/-1;aspect-ratio:2/1;margin-top:0}
+.hint{display:flex;align-items:center;justify-content:space-between;gap:24px;box-shadow:0 0 0 100vmax var(--wash);clip-path:inset(0 -100vmax)}
+.hint.cta{padding-inline:0}
+.hint .btn{flex-shrink:0;margin:0}
+#n-world,#n-feel{display:block;max-width:36ch;font-size:15px}
+#n-feel:not(:empty){margin-bottom:20px;max-width:none}
+.counter,#feeling-copy{color:var(--soft);font-size:15px}
+#n-world.error,#n-feel.error{color:var(--error);margin-top:0}
+.limit{color:var(--wine);line-height:1.45}
+.board h1.single{--size:clamp(48px,6vw,88px)}
+.board .link{margin-right:16px}
+.mood img:nth-child(3):last-child{grid-column:span 2}
+.wishes label{display:block;margin-top:24px;font-size:16px}
+.wishes textarea{margin:8px 0 16px}
+#with-look{width:100%}
+.comfort{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.comfort p{width:100%;margin:0 0 4px;font-size:16px}
+.comfort label{cursor:pointer;position:relative;padding:10px 14px;border:1px solid #b4acad}
+.comfort label:has(:checked){background:var(--wine);border-color:var(--wine);color:white}
+.comfort label:has(:focus-visible){outline:2px solid var(--wine);outline-offset:2px}
+.comfort input{position:absolute;opacity:0;width:1px;height:1px}
+#review dt,#success dt{color:var(--soft);font-size:14px}
+#review:has(#unsure:not([hidden])) .summary-image{display:none}
+#review #unsure{border:1px solid var(--line);background:var(--paper);font-size:16px}
+#unsure h3{--size:24px}
+#unsure .link{margin-top:12px}
+#success dl{margin:24px 0;border-top:1px solid var(--line)}
+#success dl div{display:grid;grid-template-columns:1fr 2fr;padding:14px 0;border-bottom:1px solid var(--line)}
+#success dd{margin:0}
+.form-hint:not(:empty){padding:18px 22px;background:#f6e5e5;margin:0 0 28px}
+#question label .error{margin:6px 0 0}
+#question:has(.form-hint:not(:empty)) + small{margin-top:18px}
+.contact:has(.form-hint:not(:empty)) #write>p:first-of-type{display:none}
+#question .form-hint:not(:empty){margin-top:20px}
+textarea[aria-invalid=true]{border-color:var(--error)}
+#no-times .btn{margin-top:22px}
+#edit-look{font-size:14px;flex-shrink:0}
+#review .apart{gap:10px;flex-wrap:wrap}
+#review:has(#look-summary:not([hidden])) dd small{display:none}
+@media(max-width:720px){.feature.contact>img{object-position:center 53%}}
+@media(min-width:936px) and (max-height:680px){#review{position:static}}
+#month{--size:24px}
+#days>*:not(strong){width:100%;height:auto;aspect-ratio:1;min-height:0}
+#days{gap:clamp(4px,.6vw,10px)}
+@media(max-width:935px){
+  #review:has(#unsure:not([hidden])){grid-template-columns:1fr 1fr}
+  .worlds{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .worlds .frame{aspect-ratio:3/4}
+  .focused .progress{width:22vw}
+  .controls .actions:last-child{flex-wrap:wrap;justify-content:flex-end}
+}
+@media(max-width:720px){
+  .worlds{grid-template-columns:1fr 1fr}
+  .worlds .frame{aspect-ratio:1/1.48}
+  .focused .progress{width:100%}
+  .hint{display:block}
+  .pair img:nth-child(3){aspect-ratio:4/5}
+  .contact>img{aspect-ratio:1.9}
+  .contact h1,#success h1{--size:36px}
+  .contact:has(#sent:not([hidden]))>img{aspect-ratio:1.35}
+  .board .link{font-size:15px;margin:12px 12px 0 0}
+  .controls .actions:last-child{text-align:center}
+  .wishes label{margin-top:14px}
+  .worlds .world:last-child:nth-child(odd){grid-column:1/-1}
+  .world:last-child:nth-child(odd) .frame{aspect-ratio:1.85}
+  #review #unsure{padding:18px 22px}
+  #review dl{margin:10px 0}
+  .comfort label{font-size:14px}
+  .comfort{margin:10px 0}
+}
+@media(max-width:365px){.focused .brand{font-size:18px}.focused .close{font-size:14px}}

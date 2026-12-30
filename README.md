@@ -1,4 +1,4 @@
-# Fotografie Indira
+# Fotografiestudio Knips
 
 **Interaktive Medien V · FHGR · Herbstsemester 2026**
 
@@ -14,7 +14,7 @@ Wie lässt sich ein Porträt planen, wenn jemand noch nicht weiss, wie das Bild 
 
 Der Figma-Entwurf sieht grosse Bildflächen ohne Textüberlagerung vor. Die Desktopversion nutzt bei 1440 px links und rechts je 64 px Rand. Auf dem Smartphone sind es 24 px. Gilda Display setzt die Titel, Hanken Grotesk die übrigen Texte. Beide Schriften werden lokal geladen. Das warme Weiss und der Pflaumenton der Bedienelemente ziehen sich durch alle Ansichten. Die Eingangsanimation berücksichtigt die Systemeinstellung für reduzierte Bewegung.
 
-Das Titelbild zeigt auf dem Desktop den Horizont und auf dem Handy einen engeren Ausschnitt des Gesichts. Bei den sechs Welten gilt die Auswahlregel aus dem Projektkonzept. Auf dem Desktop stehen alle sechs Bilder nebeneinander, auf dem Tablet drei und auf dem Smartphone zwei pro Zeile. Im zweiten Schritt bleibt mehr Platz für die Gefühle, weil auf dem Handy das grosse Begleitbild entfällt. Das Moodboard kombiniert die gewählten Welten mit passenden Detailaufnahmen. Für eigene Beitragsbilder werden keine zusätzlichen Beispielfotos eingeblendet.
+Das Titelbild zeigt auf dem Desktop den Horizont und auf dem Handy einen engeren Ausschnitt des Gesichts. Der überarbeitete [Figma-Entwurf](https://www.figma.com/design/o3uTxPKKTjqYeS5uTbKJCq/Fotografie-Indira?node-id=0-1) konkretisiert das ursprüngliche Konzept. Fünf Seiten (Frei, Verträumt, Mutig, Stark, Nah) und sechs Ausstrahlungen ergeben 30 Grundkombinationen. Pro Schritt sind eine oder zwei Antworten möglich. Auf dem Desktop stehen die fünf Bilder nebeneinander, auf dem Smartphone nutzt das letzte Bild die volle Breite. Im zweiten Schritt bleibt mehr Platz für die Gefühle, weil auf dem Handy das grosse Begleitbild entfällt. Das Moodboard kombiniert die gewählten Welten mit passenden Detailaufnahmen. Für eigene Beitragsbilder werden keine zusätzlichen Beispielfotos eingeblendet.
 
 Die Buchungsübersicht zeigt die Auswahl während der Eingabe an. Auf kleinen Bildschirmen erscheint sie direkt vor dem Absenden. Bei unvollständigen Angaben führt das Formular zum ersten Feld, das korrigiert werden muss.
 
@@ -23,29 +23,37 @@ Die Buchungsübersicht zeigt die Auswahl während der Eingabe an. Auf kleinen Bi
 | ![Zwei ausgewählte Welten](finder.jpg) | ![Mobile Startseite](mobil.jpg) | ![Angebot und freier Termin](kalender.jpg) |
 
 1. Eine oder zwei Welten auswählen. Die Nummer am Bild kennzeichnet die Reihenfolge.
-2. Zwei oder drei Gefühle ergänzen. Die zuerst gewählte Welt entscheidet über das empfohlene Angebot.
+2. Eine oder zwei Ausstrahlungen ergänzen. Die zuerst gewählte Welt entscheidet über das empfohlene Angebot.
 3. Moodboard prüfen, eigene Ideen ergänzen oder zur Auswahl zurückkehren.
 4. Ein Angebot, einen freien Kalendertag und eine Uhrzeit wählen. Erst das Absenden reserviert den Termin. Die verbindliche Zusage folgt separat.
+
+Bei «Frei» mit «Lebensfreude» stammt der ganze Text aus einem Motiv. Kommt «Stolz» hinzu, übernimmt der Look den Schluss von «Frei» mit «Stolz». Bei «Frei und Mutig» mit beiden Ausstrahlungen folgt auf die erste Szene die zweite mit ihrem eigenen Schluss. Die Reihenfolge der Klicks zählt. Wer ohne Look startet, kann direkt beide Angebote wählen.
+
+Über [Kontakt](https://sv3l19cmjtm.preview.infomaniak.website/kontakt/) lassen sich Fragen auch ohne Termin stellen. Das Formular verschickt eine echte Nachricht ans Studio und reserviert keine Zeit.
 
 ## Installation
 
 Das Repository enthält ein klassisches WordPress-Theme. WordPress, Konfiguration, persönliche Medien und Datenbank gehören auf den Server. Es werden weder Pagebuilder noch kostenpflichtige Erweiterungen benötigt.
 
-1. Eine **eigene, leere WordPress-Installation** mit HTTPS, PHP 8.1 oder neuer, mbstring und MySQL oder MariaDB bereitstellen. Unter Einstellungen → Allgemein den Seitentitel und die Zeitzone Europe/Zurich setzen. Die Admin-Adresse muss E-Mails empfangen können.
+1. Eine **eigene, leere WordPress-Installation** mit HTTPS, PHP 8.1 oder neuer, mbstring und MySQL oder MariaDB bereitstellen. Unter Einstellungen → Allgemein den Seitentitel «Fotografiestudio Knips» und die Zeitzone Europe/Zurich setzen. Die Admin-Adresse muss E-Mails empfangen können.
 2. Über **Code → Download ZIP** das Repository herunterladen. Unter **Design → Themes → Theme hinzufügen → Theme hochladen** die ZIP-Datei installieren und aktivieren. Alternativ den Ordner mit style.css direkt nach wp-content/themes/ kopieren.
 3. Die Aktivierung legt die Inhaltsseiten, Beispiele und Termin-Tabelle einmalig an. Die Startseite wird durch front-page.php gerendert. Unter **Einstellungen → Lesen** kann die neue Seite «Start» als statische Homepage gewählt werden. Bei eigenen Permalinks einmal die Permalink-Einstellungen speichern.
 4. Unter **Design → Customizer** Logo, Starttitel, öffentliche Kontaktadresse und Social-Media-Links festlegen. Die Startseite verwendet den Inhalt und das Beitragsbild von «Start». Unter «Über mich» das eigene Foto und den Text einfügen. Impressum und Datenschutz vor der Freischaltung mit verantwortlicher Person, Hosting, tatsächlichen Fristen und Kontakt vervollständigen.
 5. Im Menü **Termine** einzelne Tage und Uhrzeiten freigeben. Buchungsseite vom Seiten-Cache ausnehmen. Bei aktiver Testinstallation ausschliesslich Testdaten nutzen, keine Kundendaten ins Repository kopieren. Für eine reale Inbetriebnahme Versand und Empfang von beiden E-Mails über den eigenen Host prüfen.
 
+Beim Update von Version 1.1 im bestehenden Theme-Ordner nach der Installation das Dashboard als Administrator öffnen. Die einmalige Umstellung aktualisiert die mitgelieferten Beispielinhalte und setzt die bisherige Welt «Königlich» als Entwurf zurück. Zuvor geänderte Inhalte und eigene Zuordnungen anschliessend prüfen. Die Termintabelle bleibt unverändert.
+
 ## Inhalte pflegen
 
 | Bereich | Inhalt |
 | --- | --- |
-| Welten | Titel, Beitragsbild, Textauszug, Ergebnistext, zugeordnetes Angebot und Reihenfolge |
+| Welten | Titel, Beitragsbild, Textauszug, Empfehlung, Reihenfolge und je Ausstrahlung ein Bild, eine Bildidee und ein Schlusssatz |
 | Gefühle | Titel und kurzer Satz für das Moodboard |
 | Bildserien | Beitragsbild, Kategorie und Detailseite mit frei ergänzbaren WordPress-Galerien |
 | Angebote | Beschreibung, Bild, Dauer und Preis. Leere Angaben erscheinen als «folgt». |
 | Termine | Freigeben, entfernen, bestätigen und absagen. Vergangene Daten lassen sich gezielt löschen. |
+
+Die Fotos sind vorläufige, lokal eingebundene Beispiele. Die Motive im Entwurf können davon abweichen. Unter **Welten → Bearbeiten → Look-Finder · Motive und Texte** eine Bild-ID aus der Mediathek eintragen. Für die Originale jeweils Alternativtext und Bildnachweis ergänzen. Bei leeren Textfeldern gelten die 30 Vorlagen aus looks.php.
 
 Ein eigenes Beitragsbild ersetzt das jeweilige Beispiel. Bei den Serien verschwinden die zusätzlichen Musterbilder, sobald ein eigenes Titelbild, ein Bildblock oder eine Galerie vorhanden ist. Ohne freie Termine erscheint eine Kontaktmöglichkeit. Bei fehlender öffentlicher Adresse sendet das Kontaktformular an das Studio, ohne die interne Admin-Adresse anzuzeigen.
 
@@ -54,6 +62,7 @@ Ein eigenes Beitragsbild ersetzt das jeweilige Beispiel. Bei den Serien verschwi
 Das [Neun-Schritte-Tutorial des Kurses](https://github.com/Interaktive-Medien/im4-vorbereitung/tree/master/neunschrittetheme) ist die strukturelle Grundlage für die klassischen Template-Dateien, Header, Footer und WordPress-Hooks. Das Projekt wurde neu geschrieben. Es übernimmt kein fertiges Layout und keine Buchungssoftware. Das Konzept und die Figma-Vorlage gaben Gestaltung und Funktionsumfang vor. Bei Programmierung, Fehlersuche, lokalen Tests und Dokumentation kam ChatGPT mit Codex zum Einsatz.
 
 - **functions.php** registriert die vier Inhaltstypen, Taxonomie, Customizer und Startinhalte. Die interne Zuordnung läuft über Seiten-IDs, damit umbenannte Seiten erreichbar bleiben.
+- **looks.php** enthält die 30 Textpaare, die Bildzuordnung, die Bearbeitungsfelder und die einmalige Umstellung der Beispieldaten.
 - **front-page.php, index.php, module.php** kombinieren Portfolio, gefilterte Serien, Detailseiten, Angebote, Biografie, FAQ, Look-Finder und Buchung. **header.php, footer.php und style.css** bilden das gemeinsame Layout.
 - **studio.js** verwaltet die Auswahlreihenfolge und den Kalender. Der Look wird über sessionStorage im aktuellen Tab übergeben. Wünsche landen nicht in der URL. Nach einer erfolgreichen Anfrage wird der Entwurf entfernt. Nach einer Stunde wird er nicht mehr übernommen.
 - **termine.php** verwaltet eine eigene Tabelle mit dem WordPress-Präfix und dem Namen fi_termine. Die öffentliche Abfrage liefert nur ID und Startzeit freier, zukünftiger Termine. Die Verwaltung ist auf manage_options beschränkt. WordPress-Nonces, ein verstecktes Spamfeld, ein zeitweiliges Anfragelimit und serverseitige Typ- und Längenprüfungen schützen die Formulare.
@@ -69,6 +78,12 @@ Das [Neun-Schritte-Tutorial des Kurses](https://github.com/Interaktive-Medien/im
 **Freie Zeit und Buchung gehören zusammen.** Die Absage leert die Kontaktdaten in der Terminzeile und stellt den Zeitpunkt wieder zur Verfügung. Ein neuer Termin muss nicht von Hand angelegt werden. Die Benachrichtigung verwendet die zuvor gelesenen Angaben.
 
 ## Prüfprotokoll
+
+**Version 1.2 · 30. Dezember 2026**
+
+Lokal wurden alle 30 Kombinationen auf eigene Textpaare und vorhandene Bilddateien geprüft. Im Browser wurden der Hinweis bei fehlender Auswahl, die Obergrenze, die gemischte Kombination «Frei und Mutig» mit «Lebensfreude und Stolz», die Übernahme der Wünsche und die Bestätigungen von Kontakt und Buchung geprüft. In der Testdatenbank waren der Look, der Freitext und «Musik» enthalten. Der Server akzeptierte eine einzelne Ausstrahlung, lehnte eine dritte und unbekannte Zusatzwünsche ab und meldete bei der Doppelbuchung HTTP 409. Der Testversand blieb lokal abgefangen. Die Testzeiten wurden wieder freigegeben.
+
+**Frühere Versionen**
 
 Lokal mit PHP 8.4, WordPress 7.2 und der SQLite Database Integration als isolierter Testdatenbank geprüft. Die Testumgebung fängt E-Mails vor der Zustellung ab. Sie ist nicht Teil des Themes.
 
