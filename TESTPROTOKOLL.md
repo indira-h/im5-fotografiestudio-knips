@@ -2,7 +2,7 @@
 
 [Fotografiestudio Knips](https://sv3l19cmjtm.preview.infomaniak.website/) · [Terminauswahl](https://sv3l19cmjtm.preview.infomaniak.website/termin-buchen/) · [Projektbeschreibung](README.md)
 
-**Die Buchung funktioniert. Die E-Mail-Zustellung ist noch offen.** WordPress speicherte die Anfrage und zeigte sie in der Terminverwaltung an. Mindestens eine Bestätigung wurde später vom empfangenden Mailserver abgelehnt. Für die Bewertung lässt sich der Buchungsstatus direkt in WordPress prüfen.
+**Die Buchung und der authentifizierte SMTP-Versand funktionieren.** Nach einer abgelehnten Bestätigung wurde der Versand auf ein eigenes Projektpostfach umgestellt. Der Eingang der separaten Testmail im regulären Posteingang ist bestätigt. Der Buchungsstatus ist direkt in WordPress unter «Termine» sichtbar.
 
 ## Ergebnisse
 
@@ -29,10 +29,17 @@ Zum Abschluss waren am 12. Februar 2027 um 10.00 und 13.30 Uhr, am 15. Februar u
 - Am 30. Dezember meldete WordPress für Anfrage, Bestätigung und Absage je zwei erfolgreiche Übergaben an das Mailsystem. Für die Kontaktanfrage wurde eine weitere Übergabe gemeldet. Beide Buchungsrollen verwendeten dasselbe Testpostfach.
 - Der empfangende Server wies mindestens eine Nachricht «Termin bestätigt» mit SMTP-Code 554 wegen der Reputation einer beteiligten Domain ab. Die Meldung nennt die betroffene Domain nicht. Der Eingang der übrigen Nachrichten dieses Durchlaufs ist ungeklärt.
 - Ein lokal simulierter sofortiger Versandfehler liess die Buchung bestehen und löste einen Hinweis in der Verwaltung aus. Eine spätere Ablehnung ist für WordPress bei der Übergabe noch nicht erkennbar. Die Formulare unterscheiden deshalb die gespeicherte Anfrage beziehungsweise den Versand vom Empfang.
-- Für einen erneuten Zustelltest zuerst die abgelehnte Domain mit der Mailadministration klären. Danach den tatsächlichen Eingang für beide Rollen je Buchungsschritt prüfen.
+
+### Nachtest mit authentifiziertem SMTP und Theme 1.3.2
+
+Der Versand läuft über ein eigenes Projektpostfach bei Infomaniak und WP Mail SMTP Lite mit STARTTLS auf Port 587. Das Gerätepasswort bleibt ausserhalb des Repositorys. Die Studio-Mails tragen den Zusatz «[Studio]» im Betreff und verweisen auf den Menüpunkt «Termine» in WordPress. Die temporäre Vorschauadresse erscheint nicht mehr im Nachrichtentext.
+
+Nach einem fehlgeschlagenen Anmeldeversuch wurde das Gerätepasswort neu eingetragen. Die einzelne SMTP-Testmail kam im regulären Posteingang des Zielpostfachs an. Danach wurde für den 19. Februar 2027 um 11.45 Uhr ein zusätzlicher Testtermin angefragt, bestätigt und wieder abgesagt. WordPress meldete für alle sechs Buchungsnachrichten eine erfolgreiche Übergabe. Der Zusatztermin wurde entfernt. Die vier Bewertungstermine blieben frei.
+
+Beim Abschluss der Prüfung war im Absenderpostfach keine neue Unzustellbarkeitsmeldung sichtbar. Für die sechs Buchungsnachrichten steht der Abgleich mit dem Zielpostfach noch aus.
 
 ## Testumgebung und Grenzen
 
-Die vollständige Live-Buchung erfolgte mit Theme 1.3.0 auf Infomaniak. Der Nachtest mit 1.3.1 umfasste Kalender, Verfügbarkeit und Formularvalidierung ohne erneuten Live-Versand. Die Verwaltung wurde mit einer bestehenden Sitzung geprüft. Lokal liefen WordPress 7.2 und PHP 8.4 mit einer isolierten SQLite-Datenbank und abgefangenen E-Mails. Die Syntaxprüfung aller neun PHP-Dateien und von studio.js verlief fehlerfrei.
+Die Buchung wurde auf Infomaniak mit Theme 1.3.0 und erneut mit 1.3.2 vollständig durchgespielt. Der Nachtest mit 1.3.1 umfasste Kalender, Verfügbarkeit und Formularvalidierung ohne erneuten Live-Versand. Die Verwaltung wurde mit einer bestehenden Sitzung geprüft. Lokal liefen WordPress 7.2 und PHP 8.4 mit einer isolierten SQLite-Datenbank und abgefangenen E-Mails. Beim lokalen Nachtest mit 1.3.2 bestanden 42 Prüfungen. Sie umfassten unter anderem die Antwortadressen, die Empfängerrollen und das Verhalten bei simulierten Versandfehlern. Die Syntaxprüfung aller neun PHP-Dateien und von studio.js verlief fehlerfrei.
 
 Die Mobilprüfung verwendete simulierte Browserbreiten. Tests auf physischen Smartphones, ein erneuter Passwort-Login und ein standardisierter Lasttest waren nicht Teil dieses Durchlaufs.
