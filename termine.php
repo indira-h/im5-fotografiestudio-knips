@@ -43,6 +43,11 @@ function fi_titles($key,$type,$max){
     }
     return $titles;
 }
+// Das SMTP-Konto bestimmt den Absender. Antworten gehen an die zuständige Person.
+function fi_send_mail($to,$subject,$message,$reply_to){
+    if(!is_email($to)||!is_email($reply_to))return false;
+    return wp_mail($to,$subject,$message,['Reply-To: '.$reply_to]);
+}
 function fi_notify($row,$state){
     global $wpdb;
     $title=['offen'=>'Anfrage erhalten','bestätigt'=>'Termin bestätigt','abgesagt'=>'Termin abgesagt'][$state];
@@ -50,8 +55,9 @@ function fi_notify($row,$state){
     $copy=['offen'=>'Deine Anfrage ist vorgemerkt. Die verbindliche Bestätigung folgt separat.','bestätigt'=>'Dein Shooting ist bestätigt. Ich freue mich auf dich!','abgesagt'=>'Dieser Termin wurde abgesagt. Du kannst einen neuen Termin auswählen.'][$state];
     $details=$row->offer."\n".fi_display($row->starts)." (Schweiz)";
     $studio=get_theme_mod('fi_contact')?:get_option('admin_email');
-    $customer=wp_mail($row->email,$subject,"Hallo ".$row->person.",\n\n".$copy."\n\n".$details."\n\nKontakt: ".$studio);
-    $owner=wp_mail($studio,$subject,$details."\n\nDetails im geschützten Bereich:\n".admin_url('admin.php?page=fi-termine'));
+    $customer=fi_send_mail($row->email,$subject,"Hallo ".$row->person.",\n\n".$copy."\n\n".$details."\n\nBei Fragen kannst du direkt auf diese E-Mail antworten.\n\nFotografiestudio Knips",$studio);
+    $info=$state==='abgesagt'?'Der Termin ist wieder frei.':'Du findest die Buchung in WordPress unter «Termine».';
+    $owner=fi_send_mail($studio,'[Studio] '.$subject,$title."\n".$details."\n\n".$info,$studio);
     $wpdb->update(fi_table(),['mail_failed'=>(int)(!$customer||!$owner)],['id'=>$row->id,'revision'=>$row->revision]);
     return $customer && $owner;
 }
@@ -76,7 +82,7 @@ function fi_contact_request(){
     $text=sanitize_textarea_field(fi_input('notes'));
     if(!is_email($email)||strlen($email)>190||!$text||mb_strlen($text)>2000)fi_error('Bitte prüfe deine E-Mail und Nachricht.');
     $studio=get_theme_mod('fi_contact')?:get_option('admin_email');
-    if(!wp_mail($studio,'Fotografiestudio Knips · Kontaktformular',"Nachricht von ".$person."\nAntwort an: ".$email."\n\n".$text))fi_error('Die Nachricht konnte nicht versendet werden. Bitte versuche es später erneut.',500);
+    if(!fi_send_mail($studio,'Fotografiestudio Knips · Kontaktformular',"Nachricht von ".$person."\nAntwort an: ".$email."\n\n".$text,$email))fi_error('Die Nachricht konnte nicht versendet werden. Bitte versuche es später erneut.',500);
     wp_send_json_success(['message'=>'Danke für deine Nachricht. Ich melde mich per E-Mail.']);
 }
 function fi_book(){
