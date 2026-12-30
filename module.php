@@ -2,14 +2,40 @@
 defined('ABSPATH') || exit;
 
 // Bilder in Templates laden erst, wenn die gewählte Kombination sichtbar wird.
-function fi_details($world){
-    $row=fi_looks()[get_post_meta($world->ID,'_fi_key',true)]??[];
+function fi_motifs($world){
+    $side=get_post_meta($world->ID,'_fi_key',true);
+    $row=fi_looks()[$side]??[];
     foreach($row as $key=>[$file,$scene,$ending]){
         $image=(int)get_post_meta($world->ID,'_fi_photo_'.$key,true);
         $picture=$image?wp_get_attachment_image($image,'large'):'';
-        if(!$picture && !has_post_thumbnail($world))$picture=fi_image($file);
+        if(!$picture && !has_post_thumbnail($world))$picture=fi_photo($side.'-'.$key);
         $scene=get_post_meta($world->ID,'_fi_scene_'.$key,true)?:$scene;
         $ending=get_post_meta($world->ID,'_fi_end_'.$key,true)?:$ending;
+        yield $key=>[$picture,$scene,$ending];
+    }
+}
+function fi_all_looks(){
+    $feelings=fi_items('gefuehl');?>
+    <div class="apart overview-head"><h1>Alle 30 Looks</h1>
+    <a class="link" href="<?=fi_url('look')?>">Zum Look-Finder</a></div>
+    <?php foreach(fi_items('welt') as $world):
+        $pairs=iterator_to_array(fi_motifs($world));
+        if(!$pairs)continue;?>
+        <section class="all-looks"><h2><?=esc_html($world->post_title)?></h2>
+        <div><?php foreach($feelings as $feeling):
+            $key=get_post_meta($feeling->ID,'_fi_key',true);
+            if(!isset($pairs[$key]))continue;
+            [$picture,$scene,$ending]=$pairs[$key];?>
+            <a href="<?=fi_url('look',['welt'=>$world->ID,'ausstrahlung'=>$feeling->ID])?>">
+                <span class="frame"><?=$picture?:fi_image($world)?></span>
+                <h3><?=esc_html($feeling->post_title)?></h3>
+                <p><?=esc_html($scene.' '.$ending)?></p>
+            </a>
+        <?php endforeach;?></div></section>
+    <?php endforeach;
+}
+function fi_details($world){
+    foreach(fi_motifs($world) as $key=>[$picture,$scene,$ending]){
         echo '<template data-key="'.esc_attr($key).'" data-scene="'.esc_attr($scene).'" data-end="'.esc_attr($ending).'">'.$picture.'</template>';
     }
 }
@@ -18,7 +44,7 @@ function fi_worlds($home=false){ ?>
     <?php foreach(fi_items('welt') as $p):
         $offer=(int)get_post_meta($p->ID,'_fi_offer',true);
         if($home):?><a class="world" href="<?=fi_url('look',['welt'=>$p->ID])?>">
-        <?php else:?><button type="button" class="world" aria-pressed="false" data-id="<?=$p->ID?>" data-offer="<?=$offer?>" data-text="<?=esc_attr(fi_text($p))?>">
+        <?php else:?><button type="button" class="world" data-side="<?=esc_attr(get_post_meta($p->ID,'_fi_key',true))?>" aria-pressed="false" data-id="<?=$p->ID?>" data-offer="<?=$offer?>" data-text="<?=esc_attr(fi_text($p))?>">
         <?php endif;?>
             <span class="frame"><?=fi_image($p)?></span>
             <span class="label"><?=esc_html($p->post_title)?></span>
@@ -42,8 +68,8 @@ function fi_gallery($home=false){
     <?php endforeach;?></div><?php } ?>
     <div class="gallery <?=$home?'selection':'collection'?>">
     <?php foreach($series as $s):$cats=get_the_terms($s,'fi_genre')?:[];?>
-    <a class="series" data-cat="<?=esc_attr(implode(' ',wp_list_pluck($cats,'term_id')))?>" href="<?=esc_url(get_permalink($s))?>">
-        <span class="frame"><?=($home && $s->post_title==='Am Wasser' && !has_post_thumbnail($s))?fi_image('sonne'):fi_image($s)?></span><h3><?=esc_html($home && $s->post_title==='Am Wasser'?'Im Freien':$s->post_title)?></h3><small><?=esc_html(implode(' · ',wp_list_pluck($cats,'name')))?></small>
+    <a class="series" data-motif="<?=esc_attr(fi_series_photo($s,$home))?>" data-cat="<?=esc_attr(implode(' ',wp_list_pluck($cats,'term_id')))?>" href="<?=esc_url(get_permalink($s))?>">
+        <span class="frame"><?=fi_image($s,'',$home?'teaser':'')?></span><h3><?=esc_html($home && $s->post_title==='Am Wasser'?'Im Freien':$s->post_title)?></h3><small><?=esc_html(implode(' · ',wp_list_pluck($cats,'name')))?></small>
     </a><?php endforeach;?></div><?php
 }
 
@@ -91,9 +117,10 @@ function fi_look(){ ?>
             <div class="actions"><span>Du weisst schon genau, was du möchtest?</span><a class="btn outline" href="<?=fi_url('termin')?>">Direkt buchen</a></div>
             <div class="actions"><span aria-live="polite" id="n-world"></span><button class="btn" id="world-next">Weiter</button></div>
         </div>
+        <div class="center all-link"><a class="link" href="<?=fi_url('look',['ansicht'=>'alle'])?>">Alle 30 Looks ansehen</a></div>
     </section>
     <section hidden class="feature sense">
-        <div id="portrait"></div>
+        <div id="portrait"><?=fi_photo('15')?></div>
         <div>
             <span class="sr">Look-Finder · Schritt 2 von 2</span>
             <h1 tabindex="-1">Was willst du ausstrahlen?</h1>
@@ -114,6 +141,9 @@ function fi_look(){ ?>
     <section hidden class="result">
         <div class="board">
             <div class="mood" id="mood"></div>
+            <?php foreach(['frei2','frei3','frei4','20','22','23'] as $motif):?>
+                <template data-extra="<?=$motif?>"><?=fi_photo($motif)?></template>
+            <?php endforeach;?>
             <div>
                 <p class="step">Dein Look</p>
                 <h1 id="result-title" tabindex="-1"></h1>
@@ -232,11 +262,7 @@ function fi_booking(){
         </fieldset>
     </div>
     <aside id="review" class="wash" aria-label="Zusammenfassung">
-        <div class="summary-image">
-            <?=fi_image('abend')?>
-            <?php foreach($offers as $o):?><template data-preview="<?=$o->ID?>"><?=fi_image($o)?></template><?php endforeach;?>
-            <?php foreach(fi_items('welt') as $w):?><template data-world="<?=$w->ID?>"><?=fi_image($w)?></template><?php endforeach;?>
-        </div>
+        <div class="summary-image"><?=fi_photo('37')?></div>
         <div>
             <div class="apart"><h2>Deine Buchung</h2><a hidden class="link" id="edit-look" href="<?=fi_url('look',['editlook'=>1])?>">Look ändern</a></div>
             <dl aria-live="polite">
@@ -257,7 +283,7 @@ function fi_booking(){
     </div>
     </form>
     <section hidden id="success" tabindex="-1" class="feature">
-        <?=fi_image('abend')?>
+        <?=fi_photo('38')?>
         <div><h1>Danke, <span></span>.<br>Ich freue mich auf dich.</h1><p></p><dl></dl><a href="<?=fi_url('portfolio')?>" class="link">Portfolio ansehen</a></div>
     </section>
     </div>

@@ -2,6 +2,7 @@
 defined('ABSPATH') || exit;
 require_once __DIR__.'/termine.php';
 require_once __DIR__.'/looks.php';
+require_once __DIR__.'/fotos.php';
 
 add_action('after_setup_theme', function () {
     add_theme_support('title-tag');
@@ -40,6 +41,17 @@ function fi_image($p,$alt='',$class='',$priority=false,$fallback='') {
     $file=$file?:$fallback;
     if($id && has_post_thumbnail($id)){
         return get_the_post_thumbnail($id,$priority?'full':'large',['class'=>$class,'loading'=>$priority?'eager':'lazy']);
+    }
+    if($id && $p->post_type==='fi_welt'){
+        $key=get_post_meta($id,'_fi_key',true).'1';
+        if(isset(fi_photos()[$key]))return fi_photo($key,$class,$priority);
+    }
+    if($id && $p->post_type==='fi_angebot' && in_array($file,['natur','krone'],true)){
+        return fi_photo($file==='natur'?'34':'stark2',$class,$priority);
+    }
+    if($id && $p->post_type==='fi_serie'){
+        $key=fi_series_photo($p,$class==='teaser',$class==='cover');
+        if($key)return fi_photo($key,$class,$priority);
     }
     if(!$file)return '';
     // Zusätzliche Motive nur für die mitgelieferten Beispiele. Beitragsbilder haben Vorrang.

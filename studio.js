@@ -29,6 +29,7 @@
   const collection = $('.collection');
   if (collection) {
     const entries = all('.collection .series');
+    const mobile=matchMedia('(max-width:720px)');
     if ('ResizeObserver' in window) {
       collection.classList.add('stagger');
       const resize = new ResizeObserver(items => {
@@ -44,7 +45,8 @@
       const filter = button.dataset.filter;
       let count = 0;
       for (const entry of entries) {
-        entry.hidden = filter !== 'all' && !entry.dataset.cat.split(' ').includes(filter);
+        entry.hidden = (mobile.matches && ['28','mutig2'].includes(entry.dataset.motif)) ||
+          (filter!=='all' && !entry.dataset.cat.split(' ').includes(filter));
         if (!entry.hidden) {
           entry.classList.toggle('wide', count % 4 === 1 || count % 4 === 2);
           entry.style.gridColumn = String(count % 2 + 1);
@@ -54,6 +56,7 @@
     }
     all('[data-filter]').forEach(button => button.onclick = () => filterBy(button));
     filterBy($('[data-filter]'));
+    mobile.addEventListener('change',()=>filterBy($('[data-filter][aria-pressed=true]')));
   }
 
   if ($('#finder')) {
@@ -127,6 +130,17 @@
       const add=photo=>{
         if(photo && chosen.size<4) chosen.set(photo.src, photo.cloneNode(true));
       };
+      const extra=key=>document.querySelector('template[data-extra="'+key+'"]')?.content.querySelector('img');
+      const sides=worlds.map(b=>b.dataset.side).join('+');
+      if(sides==='frei+mutig'){
+        add(extra('20'));
+        add(last.photo);
+        add(extra('22'));
+        add(extra('23'));
+      }else if(sides==='frei'){
+        add(first.photo);
+        for(const key of ['frei2','frei3','frei4'])add(extra(key));
+      }
       add(first.photo);
       add(last.photo);
       photos().forEach(add);
@@ -138,8 +152,6 @@
     $('footer').hidden = true;
     next.onclick = () => {
       if (!worlds.length) return need($('#n-world'),'Nimm mindestens eine Seite, dann geht es weiter.');
-      const image = photos()[0];
-      $('#portrait').replaceChildren(...(image ? [image.cloneNode(true)] : []));
       show(1);
     };
     all('[data-back]').forEach(button=>button.onclick=()=>show(stage-1));
@@ -162,6 +174,11 @@
       }
       show(2);
     };
+    const initialFeeling=energyTiles.find(b=>b.dataset.id===params.get('ausstrahlung'));
+    if(worlds.length && initialFeeling && !params.has('editlook')){
+      initialFeeling.click();
+      result.click();
+    }
     book.onclick = e => {
       const data = {worlds:worlds.map(b=>b.dataset.id),feel:feelings.map(b=>b.dataset.id),
         sides:worlds.map(nameOf).join(' und '),energy:feelings.map(nameOf).join(' und '),offer,notes:$('#ideas').value,title:[...worlds,...feelings].map(nameOf).join(' · '),time:Date.now()};
@@ -268,11 +285,6 @@
     }
     $('#booking-day').textContent = pickedDay ? new Date(pickedDay+'T12:00:00').toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long',year:'numeric'}) : 'Noch offen';
     $('#booking-hour').textContent = record ? record.starts.slice(11,16)+' Uhr' : 'Noch offen';
-    const preview = all('template[data-world]').find(el=>el.dataset.world===look?.worlds[0]) ||
-                    all('template[data-preview]').find(el=>el.dataset.preview===choice?.value);
-    const img = preview?.content.querySelector('img');
-    const currentPhoto=$('.summary-image img');
-    if (img && currentPhoto.src!==img.src) currentPhoto.replaceWith(img.cloneNode(true));
   }
   radios.forEach(b=>b.onchange=()=>{
     $('#offer-error').textContent='';

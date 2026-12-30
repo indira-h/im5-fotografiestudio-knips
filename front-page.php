@@ -11,7 +11,7 @@ if(trim($copy)==='Porträts mit Zeit, Ruhe und einem Look, der zu dir passt.'){
 }
 ?>
 <div class="wrap">
-    <?=fi_image($start,'','hero',true,'abend')?>
+    <?=has_post_thumbnail($start)?fi_image($start,'','hero',true):fi_photo('titel','hero',true)?>
     <div class="intro">
         <h1><?=$headline?esc_html($headline):'Ja,<br>das bin ich.'?></h1>
         <div>

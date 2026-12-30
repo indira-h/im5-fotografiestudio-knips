@@ -10,11 +10,13 @@ Wie lässt sich ein Porträt planen, wenn jemand noch nicht weiss, wie das Bild 
 
 ![Startseite mit Titelbild, Navigation und Einstieg in die Buchung](screenshot.jpg)
 
+Titelbild der Desktop- und Mobilvorschau · [Designed by Magnific](https://www.magnific.com)
+
 ## Vom Entwurf zur Website
 
 Der Figma-Entwurf sieht grosse Bildflächen ohne Textüberlagerung vor. Die Desktopversion nutzt bei 1440 px links und rechts je 64 px Rand. Auf dem Smartphone sind es 24 px. Gilda Display setzt die Titel, Hanken Grotesk die übrigen Texte. Beide Schriften werden lokal geladen. Das warme Weiss und der Pflaumenton der Bedienelemente ziehen sich durch alle Ansichten. Die Eingangsanimation berücksichtigt die Systemeinstellung für reduzierte Bewegung.
 
-Das Titelbild zeigt auf dem Desktop den Horizont und auf dem Handy einen engeren Ausschnitt des Gesichts. Der überarbeitete [Figma-Entwurf](https://www.figma.com/design/o3uTxPKKTjqYeS5uTbKJCq/Fotografie-Indira?node-id=0-1) konkretisiert das ursprüngliche Konzept. Fünf Seiten (Frei, Verträumt, Mutig, Stark, Nah) und sechs Ausstrahlungen ergeben 30 Grundkombinationen. Pro Schritt sind eine oder zwei Antworten möglich. Auf dem Desktop stehen die fünf Bilder nebeneinander, auf dem Smartphone nutzt das letzte Bild die volle Breite. Im zweiten Schritt bleibt mehr Platz für die Gefühle, weil auf dem Handy das grosse Begleitbild entfällt. Das Moodboard kombiniert die gewählten Welten mit passenden Detailaufnahmen. Für eigene Beitragsbilder werden keine zusätzlichen Beispielfotos eingeblendet.
+Das Titelbild zeigt ein Porträt mit Strohhut und wehendem Haar. Auf dem Handy rückt das Gesicht in die Mitte. Der überarbeitete [Figma-Entwurf](https://www.figma.com/design/o3uTxPKKTjqYeS5uTbKJCq/Fotografie-Indira?node-id=0-1) konkretisiert das ursprüngliche Konzept. Fünf Seiten (Frei, Verträumt, Mutig, Stark, Nah) und sechs Ausstrahlungen ergeben 30 Grundkombinationen. Pro Schritt sind eine oder zwei Antworten möglich. Auf dem Desktop stehen die fünf Bilder nebeneinander, auf dem Smartphone nutzt das letzte Bild die volle Breite. Im zweiten Schritt bleibt mehr Platz für die Gefühle, weil auf dem Handy das grosse Begleitbild entfällt. Das Moodboard kombiniert die gewählten Welten mit passenden Detailaufnahmen. Für eigene Beitragsbilder werden keine zusätzlichen Beispielfotos eingeblendet.
 
 Die Buchungsübersicht zeigt die Auswahl während der Eingabe an. Auf kleinen Bildschirmen erscheint sie direkt vor dem Absenden. Bei unvollständigen Angaben führt das Formular zum ersten Feld, das korrigiert werden muss.
 
@@ -53,7 +55,7 @@ Beim Update von Version 1.1 im bestehenden Theme-Ordner nach der Installation da
 | Angebote | Beschreibung, Bild, Dauer und Preis. Leere Angaben erscheinen als «folgt». |
 | Termine | Freigeben, entfernen, bestätigen und absagen. Vergangene Daten lassen sich gezielt löschen. |
 
-Die Fotos sind vorläufige, lokal eingebundene Beispiele. Die Motive im Entwurf können davon abweichen. Unter **Welten → Bearbeiten → Look-Finder · Motive und Texte** eine Bild-ID aus der Mediathek eintragen. Für die Originale jeweils Alternativtext und Bildnachweis ergänzen. Bei leeren Textfeldern gelten die 30 Vorlagen aus looks.php.
+Die Fotos folgen Indiras Bildverzeichnis vom 30. Dezember 2026. Unter **Welten → Bearbeiten → Look-Finder · Motive und Texte** eine Bild-ID aus der Mediathek eintragen. Für die Originale jeweils Alternativtext und Bildnachweis ergänzen. Bei leeren Textfeldern gelten die 30 Vorlagen aus looks.php.
 
 Ein eigenes Beitragsbild ersetzt das jeweilige Beispiel. Bei den Serien verschwinden die zusätzlichen Musterbilder, sobald ein eigenes Titelbild, ein Bildblock oder eine Galerie vorhanden ist. Ohne freie Termine erscheint eine Kontaktmöglichkeit. Bei fehlender öffentlicher Adresse sendet das Kontaktformular an das Studio, ohne die interne Admin-Adresse anzuzeigen.
 
@@ -62,6 +64,7 @@ Ein eigenes Beitragsbild ersetzt das jeweilige Beispiel. Bei den Serien verschwi
 Das [Neun-Schritte-Tutorial des Kurses](https://github.com/Interaktive-Medien/im4-vorbereitung/tree/master/neunschrittetheme) ist die strukturelle Grundlage für die klassischen Template-Dateien, Header, Footer und WordPress-Hooks. Das Projekt wurde neu geschrieben. Es übernimmt kein fertiges Layout und keine Buchungssoftware. Das Konzept und die Figma-Vorlage gaben Gestaltung und Funktionsumfang vor. Bei Programmierung, Fehlersuche, lokalen Tests und Dokumentation kam ChatGPT mit Codex zum Einsatz.
 
 - **functions.php** registriert die vier Inhaltstypen, Taxonomie, Customizer und Startinhalte. Die interne Zuordnung läuft über Seiten-IDs, damit umbenannte Seiten erreichbar bleiben.
+- **fotos.php** ordnet den 61 Motiven Alternativtexte, Urheber und Quellen zu. Die [Übersicht aller 30 Looks](https://sv3l19cmjtm.preview.infomaniak.website/look-finder/?ansicht=alle) führt direkt zu den Ergebnissen. Auf kleinen Bildschirmen entfallen die im Bildverzeichnis als reine Desktop-Motive markierten Bilder in den jeweiligen Galerien.
 - **looks.php** enthält die 30 Textpaare, die Bildzuordnung, die Bearbeitungsfelder und die einmalige Umstellung der Beispieldaten.
 - **front-page.php, index.php, module.php** kombinieren Portfolio, gefilterte Serien, Detailseiten, Angebote, Biografie, FAQ, Look-Finder und Buchung. **header.php, footer.php und style.css** bilden das gemeinsame Layout.
 - **studio.js** verwaltet die Auswahlreihenfolge und den Kalender. Der Look wird über sessionStorage im aktuellen Tab übergeben. Wünsche landen nicht in der URL. Nach einer erfolgreichen Anfrage wird der Entwurf entfernt. Nach einer Stunde wird er nicht mehr übernommen.
@@ -124,7 +127,11 @@ Die lokale Browservorschau wurde bei Breiten von 320 bis 1440 Pixeln geprüft. D
 
 ## Bild- und Schriftquellen
 
-Alle Fotos sind austauschbare Platzhalter unter der [Unsplash-Lizenz](https://unsplash.com/license). Sie sind keine eigenen fotografischen Arbeiten. Die Screenshots zeigen den lokalen Entwicklungsstand.
+Die 61 Motive sind Beispielaufnahmen. Die Einzelquellen stehen in [fotos.php](fotos.php) und im [Impressum](https://sv3l19cmjtm.preview.infomaniak.website/impressum/). Die Screenshots zeigen die lokale Installation mit Testdaten.
+
+59 Fotos sind als optimierte WebP-Dateien unter der [Unsplash-Lizenz](https://unsplash.com/license) eingebunden. Die beiden weiteren Fotos (Titelbild von lookstudio und Neonporträt in «Frei und Mutig») sind [Designed by Magnific](https://www.magnific.com). Die Bilddateien dieser beiden Motive liegen ausschliesslich auf der Website. Die GitHub-Version verwendet an diesen Stellen Ersatzbilder. Für die identische Darstellung sind die separat lizenzierten Webversionen knips-titel.webp und knips-23.webp im Theme-Ordner erforderlich. Der verlinkte Bildnachweis steht in der Fusszeile.
+
+### Weitere Beispielaufnahmen und Ersatzbilder
 
 | Datei | Original |
 | --- | --- |
