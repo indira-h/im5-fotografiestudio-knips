@@ -2,7 +2,7 @@
 
 [Fotografiestudio Knips](https://sv3l19cmjtm.preview.infomaniak.website/) · [Terminauswahl](https://sv3l19cmjtm.preview.infomaniak.website/termin-buchen/) · [Projektbeschreibung](README.md)
 
-**Die Buchung und der authentifizierte SMTP-Versand funktionieren.** Nach einer abgelehnten Bestätigung wurde der Versand auf ein eigenes Projektpostfach umgestellt. Der Eingang der separaten Testmail im regulären Posteingang ist bestätigt. Der Buchungsstatus ist direkt in WordPress unter «Termine» sichtbar.
+**Funktionstest abgeschlossen.** Nach der Umstellung auf authentifizierten SMTP-Versand wurde der Eingang aller sechs Buchungsmails bestätigt. Der Buchungsstatus ist direkt in WordPress unter «Termine» sichtbar.
 
 ## Ergebnisse
 
@@ -27,7 +27,7 @@ Zum Abschluss waren am 12. Februar 2027 um 10.00 und 13.30 Uhr, am 15. Februar u
 
 - Beim ersten Durchlauf am 29. Dezember wurde der Eingang aller sechs Nachrichten bestätigt.
 - Am 30. Dezember meldete WordPress für Anfrage, Bestätigung und Absage je zwei erfolgreiche Übergaben an das Mailsystem. Für die Kontaktanfrage wurde eine weitere Übergabe gemeldet. Beide Buchungsrollen verwendeten dasselbe Testpostfach.
-- Der empfangende Server wies mindestens eine Nachricht «Termin bestätigt» mit SMTP-Code 554 wegen der Reputation einer beteiligten Domain ab. Die Meldung nennt die betroffene Domain nicht. Der Eingang der übrigen Nachrichten dieses Durchlaufs ist ungeklärt.
+- Der empfangende Server wies mindestens eine Nachricht «Termin bestätigt» mit SMTP-Code 554 wegen der Reputation einer beteiligten Domain ab. Die Meldung nennt die betroffene Domain nicht. Für die übrigen Nachrichten dieses früheren Durchlaufs liegt keine Einzelbestätigung vor.
 - Ein lokal simulierter sofortiger Versandfehler liess die Buchung bestehen und löste einen Hinweis in der Verwaltung aus. Eine spätere Ablehnung ist für WordPress bei der Übergabe noch nicht erkennbar. Die Formulare unterscheiden deshalb die gespeicherte Anfrage beziehungsweise den Versand vom Empfang.
 
 ### Nachtest mit authentifiziertem SMTP und Theme 1.3.2
@@ -36,7 +36,7 @@ Der Versand läuft über ein eigenes Projektpostfach bei Infomaniak und WP Mail 
 
 Nach einem fehlgeschlagenen Anmeldeversuch wurde das Gerätepasswort neu eingetragen. Die einzelne SMTP-Testmail kam im regulären Posteingang des Zielpostfachs an. Danach wurde für den 19. Februar 2027 um 11.45 Uhr ein zusätzlicher Testtermin angefragt, bestätigt und wieder abgesagt. WordPress meldete für alle sechs Buchungsnachrichten eine erfolgreiche Übergabe. Der Zusatztermin wurde entfernt. Die vier Bewertungstermine blieben frei.
 
-Beim Abschluss der Prüfung war im Absenderpostfach keine neue Unzustellbarkeitsmeldung sichtbar. Für die sechs Buchungsnachrichten steht der Abgleich mit dem Zielpostfach noch aus.
+**Zustellung im Nachtest bestätigt (6 von 6).** Im gemeinsamen Testpostfach kamen für Anfrage, Bestätigung und Absage jeweils beide Nachrichten an, eine für die buchende Person und eine für das Studio. Damit wurde auch die zuvor abgewiesene Terminbestätigung erfolgreich zugestellt. Die separate SMTP-Testmail ist in diesen sechs Nachrichten nicht mitgezählt.
 
 ## Testumgebung und Grenzen
 
