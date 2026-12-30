@@ -3,15 +3,25 @@
 <head>
 <meta charset="<?php bloginfo('charset'); ?>">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f6f4">
 <?php wp_head(); ?>
 </head>
 <body <?php body_class(); ?>><?php wp_body_open(); ?>
 <a class="skip" href="#inhalt">Zum Inhalt</a>
 <header class="wrap top">
-<?php if(has_custom_logo()):the_custom_logo();else: ?><a class="brand" href="<?=fi_url()?>"><?php bloginfo('name'); ?></a><?php endif;?>
-<button class="menu" aria-expanded="false" aria-controls="nav">Menü <span></span></button>
-<nav id="nav" aria-label="Hauptnavigation">
-<?php foreach(['portfolio','angebote','ich','look','termin'] as $key): ?>
-<a <?=is_page(fi_page($key))?'aria-current="page"':''?> class="<?=$key==='termin'?'btn':''?>" href="<?=fi_url($key)?>"><?=esc_html(get_the_title(fi_page($key)))?></a>
-<?php endforeach; ?>
-</nav></header><main id="inhalt">
+    <?php if(has_custom_logo()): the_custom_logo(); else: ?>
+        <a class="brand" href="<?=fi_url()?>"><?php bloginfo('name'); ?></a>
+    <?php endif;?>
+    <?php if(is_page(fi_page('look'))): ?>
+        <div class="progress" aria-hidden="true"><span></span><span></span></div>
+        <a href="<?=fi_url()?>" class="link close" aria-label="Look-Finder schliessen">Schliessen</a>
+    <?php endif;?>
+    <button class="menu" aria-label="Menü" aria-expanded="false" aria-controls="nav"><span></span></button>
+    <nav id="nav" aria-label="Hauptnavigation">
+    <?php foreach(['portfolio','angebote','ich','look','termin'] as $key):
+        $active=is_page(fi_page($key)) || ($key==='portfolio' && is_singular('fi_serie'));?>
+        <a <?=$active?'aria-current="page"':''?> class="<?=$key==='termin'?'btn':''?>" href="<?=fi_url($key)?>"><?=esc_html(get_the_title(fi_page($key)))?></a>
+    <?php endforeach; ?>
+    </nav>
+</header>
+<main id="inhalt">

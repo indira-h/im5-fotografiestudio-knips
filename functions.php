@@ -41,7 +41,19 @@ function fi_image($p,$alt='',$class='',$priority=false,$fallback='') {
         return get_the_post_thumbnail($id,$priority?'full':'large',['class'=>$class,'loading'=>$priority?'eager':'lazy']);
     }
     if(!$file)return '';
-    $labels=['licht'=>'Im Gegenlicht fällt einer lächelnden Frau das Haar ins Gesicht','fantasy'=>'Porträt im Wald mit einem Kostüm aus Herbstblättern','krone'=>'Porträt mit goldener Krone und schwarzem Schleier','zart'=>'Gesicht hinter zarter rosafarbener Spitze','natur'=>'Vom Wind bewegtes Haar im Abendlicht','stark'=>'Schwarzweisses Porträt in Doppelbelichtung','glamour'=>'Rotes Kleid auf einer Treppe im Halbdunkel','gras'=>'Porträt im Gras mit Lichterkette','see'=>'Porträt am See','detail'=>'Geschlossene Augen und Sommersprossen'];
+    // Zusätzliche Motive nur für die mitgelieferten Beispiele. Beitragsbilder haben Vorrang.
+    if($id && $p->post_type==='fi_serie'){
+        $file=['natur'=>'sonne','zart'=>'glas'][$file]??$file;
+    }elseif($id && $p->post_type==='fi_angebot' && $file==='natur'){
+        $file='blick';
+    }
+    $labels=[
+        'abend'=>'Eine Frau im Profil vor dem letzten Abendlicht über dem Meer',
+        'kamera'=>'Eine Fotografin schaut durch den Sucher ihrer Kamera',
+        'sonne'=>'Porträt mit geschlossenen Augen im warmen Gegenlicht',
+        'blick'=>'Eine Frau blickt über die Schulter in die Kamera',
+        'glas'=>'Silhouette und Hand hinter einer regennassen Glasscheibe',
+        'licht'=>'Im Gegenlicht fällt einer lächelnden Frau das Haar ins Gesicht','fantasy'=>'Porträt im Wald mit einem Kostüm aus Herbstblättern','krone'=>'Porträt mit goldener Krone und schwarzem Schleier','zart'=>'Gesicht hinter zarter rosafarbener Spitze','natur'=>'Vom Wind bewegtes Haar im Abendlicht','stark'=>'Schwarzweisses Porträt in Doppelbelichtung','glamour'=>'Rotes Kleid auf einer Treppe im Halbdunkel','gras'=>'Porträt im Gras mit Lichterkette','see'=>'Porträt am See','detail'=>'Geschlossene Augen und Sommersprossen'];
     return sprintf('<img class="%s" src="%s" alt="%s" %s>',esc_attr($class),esc_url(get_theme_file_uri($file.($file==='licht'?'.jpg':'.avif'))),esc_attr($alt?:($labels[$file]??'')),$priority?'fetchpriority="high"':'loading="lazy"');
 }
 function fi_make($type,$name,$text,$order,$image=''){
@@ -56,7 +68,7 @@ add_action('after_switch_theme',function(){
     $pages=[];
     foreach(['start'=>'Start','portfolio'=>'Portfolio','angebote'=>'Angebote','ich'=>'Über mich','look'=>'Look-Finder','termin'=>'Termin buchen','impressum'=>'Impressum','datenschutz'=>'Datenschutz'] as $key=>$name){
         $copy=[
-            'start'=>'Porträts mit Zeit, Ruhe und einem Look, der zu dir passt.',
+            'start'=>'Nicht perfekt, sondern echt.<br>So fotografiere ich dich.',
             'ich'=>'Ich bin Indira. Am liebsten fotografiere ich die kleinen Momente zwischen zwei Posen. Wenn du den Blick abwendest, kurz lachst oder für einen Moment vergisst, dass da eine Kamera ist.',
             'impressum'=>'Fotografie Indira ist ein Studienprojekt im Modul Interaktive Medien V an der Fachhochschule Graubünden. Die Bilder sind lizenzierte Beispiele. Die Bildnachweise findest du unten.',
             'datenschutz'=>'Wenn du einen Termin anfragst, werden dein Name, deine E-Mail-Adresse, der gewählte Termin und das Angebot in der Website-Datenbank gespeichert. Telefon, Look und Wünsche sind freiwillig. Deine Angaben dienen der Planung und der Kontaktaufnahme. Die Website verschickt eine Bestätigung per E-Mail.\n\nDeine Auswahl im Look-Finder bleibt bis zum Absenden im aktuellen Browser-Tab. Zum Schutz vor Spam wird kurzzeitig eine pseudonymisierte Kennung verwendet. Die Feiertagsabfrage über OpenHolidays enthält keine Buchungsdaten.\n\nFür Auskunft, Berichtigung oder Löschung kannst du dich direkt an das Studio wenden.'

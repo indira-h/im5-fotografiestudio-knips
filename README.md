@@ -14,12 +14,16 @@ Wie lässt sich ein Porträt planen, wenn jemand noch nicht weiss, wie das Bild 
 
 Der Figma-Entwurf sieht grosse Bildflächen ohne Textüberlagerung vor. Die Desktopversion nutzt bei 1440 px links und rechts je 64 px Rand. Auf dem Smartphone sind es 24 px. Gilda Display setzt die Titel, Hanken Grotesk die übrigen Texte. Beide Schriften werden lokal geladen. Das warme Weiss und der Pflaumenton der Bedienelemente ziehen sich durch alle Ansichten. Die Eingangsanimation berücksichtigt die Systemeinstellung für reduzierte Bewegung.
 
+Das Titelbild zeigt auf dem Desktop den Horizont und auf dem Handy einen engeren Ausschnitt des Gesichts. Bei den sechs Welten gilt die Auswahlregel aus dem Projektkonzept. Auf dem Desktop stehen alle sechs Bilder nebeneinander, auf dem Tablet drei und auf dem Smartphone zwei pro Zeile. Im zweiten Schritt bleibt mehr Platz für die Gefühle, weil auf dem Handy das grosse Begleitbild entfällt. Das Moodboard kombiniert die gewählten Welten mit passenden Detailaufnahmen. Für eigene Beitragsbilder werden keine zusätzlichen Beispielfotos eingeblendet.
+
+Die Buchungsübersicht zeigt die Auswahl während der Eingabe an. Auf kleinen Bildschirmen erscheint sie direkt vor dem Absenden. Bei unvollständigen Angaben führt das Formular zum ersten Feld, das korrigiert werden muss.
+
 | Look-Finder | Smartphone | Terminwahl mit Testdaten |
 | --- | --- | --- |
 | ![Zwei ausgewählte Welten](finder.jpg) | ![Mobile Startseite](mobil.jpg) | ![Angebot und freier Termin](kalender.jpg) |
 
 1. Eine oder zwei Welten auswählen. Die Nummer am Bild kennzeichnet die Reihenfolge.
-2. Zwei oder drei Gefühle ergänzen. Der erste gewählte Look entscheidet über das empfohlene Angebot.
+2. Zwei oder drei Gefühle ergänzen. Die zuerst gewählte Welt entscheidet über das empfohlene Angebot.
 3. Moodboard prüfen, eigene Ideen ergänzen oder zur Auswahl zurückkehren.
 4. Ein Angebot, einen freien Kalendertag und eine Uhrzeit wählen. Erst das Absenden reserviert den Termin. Die verbindliche Zusage folgt separat.
 
@@ -99,12 +103,21 @@ Ein separater lokaler Test mit abgefangenem Versand prüfte die sechs Nachrichte
 
 Die Vorschauadresse kann sich ändern und sollte vor der Abgabe erneut geprüft werden. Persönliches Feedback aus Coachings ist hier nicht vorausgesetzt. Als spätere Erweiterung ist eine geschützte Kundengalerie mit Favoriten und Downloads vorgesehen.
 
+**Gestaltungs- und Funktionstest am 30.12.2026**
+
+Die lokale Browservorschau wurde bei Breiten von 320 bis 1440 Pixeln geprüft. Die Portfoliofilter zeigen jeweils die drei passenden Serien. In der zweispaltigen Ansicht berücksichtigt die Position des nächsten Bildes auch den Abstand unter der Bildunterschrift. Im Look-Finder ergab «Fantasy» vor «Natürlich» das Signature-Shooting, in umgekehrter Reihenfolge «Porträt». Eine lokale Testanfrage mit zwei Welten, zwei Gefühlen und einem Wunsch wurde bis zur Bestätigung geprüft. Die Datenbank enthielt genau diese Auswahl. Der lokale Mailversand wurde abgefangen, der Testtermin danach wieder freigegeben.
+
 ## Bild- und Schriftquellen
 
 Alle Fotos sind austauschbare Platzhalter unter der [Unsplash-Lizenz](https://unsplash.com/license). Sie sind keine eigenen fotografischen Arbeiten. Die Screenshots zeigen den lokalen Entwicklungsstand.
 
 | Datei | Original |
 | --- | --- |
+| abend.avif | [Howen · Abend am Meer](https://unsplash.com/photos/TI955rfRPeM) |
+| kamera.avif | [Camila Cordeiro · Kamera](https://unsplash.com/photos/Sxw7hTHL6TY) |
+| blick.avif | [Brooke Cagle · Blick](https://unsplash.com/photos/ZT0b8vmV_vs) |
+| sonne.avif | [Brooke Cagle · Sonne](https://unsplash.com/photos/8PSRZw4uxdg) |
+| glas.avif | [Skyler King · Hinter Glas](https://unsplash.com/photos/52XuIhCEcuU) |
 | licht.jpg | [Tanya Prodaan · Gegenlicht](https://unsplash.com/photos/JT6U9XE-pZ0) |
 | fantasy.avif | [Marina Nazina · Herbstlaub](https://unsplash.com/photos/zuygA0Zmlxs) |
 | krone.avif | [Goldene Krone](https://unsplash.com/photos/iNBVqzsnu0M) |
