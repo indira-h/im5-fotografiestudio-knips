@@ -89,6 +89,14 @@ Wir schauen in den Spiegel und sehen nur die eine Stelle, die uns stört. Das gr
     $portrait=$put('angebot','Porträt','Ein Shooting für Bilder, die nach dir aussehen.','Porträt','Du musst nicht posen können. Den richtigen Winkel zu finden, ist mein Job. Du darfst die Kamera einfach vergessen.',0,'natur',"Du, so wie du bist.\nPosieren musst du nicht können.");
     $signature=$put('angebot','Signature-Shooting mit Styling','Mit Styling und gemeinsamer Vorbereitung deines Looks.','Signature-Shooting mit Styling','Kleidung, Haare, Make-up und Ort planen wir zusammen, bis sich alles nach dir anfühlt.',1,'krone','Deinen Look planen wir zusammen, von Kopf bis Fuss.');
     $offers=[$portrait?:($existing['angebot']['Porträt']->ID??0),$signature?:($existing['angebot']['Signature-Shooting mit Styling']->ID??0)];
+    // Die Konditionen bleiben nach der Ersteinrichtung unter «Angebote» frei editierbar.
+    if($fresh){
+        foreach([[$portrait,'60 Minuten','CHF 250.–'],[$signature,'120 Minuten','CHF 490.–']] as [$id,$duration,$price]){
+            if(!$id)continue;
+            update_post_meta($id,'_fi_duration',$duration);
+            update_post_meta($id,'_fi_price',$price);
+        }
+    }
     $oldWorlds=[
         ['Fantasy','Feen, Hexen, Vampire','Ein verwunschener Wald, fliessender Stoff und ein Hauch von Magie.','fantasy',1],
         ['Königlich','Samt, Gold, grosse Roben','Warme Goldtöne und schwere Stoffe rahmen dein Gesicht ein.','krone',1],

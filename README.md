@@ -29,7 +29,14 @@ Frei, Verträumt, Mutig, Stark und Nah bilden mit sechs Gefühlen 30 Grundkombin
 | --- | --- | --- |
 | ![Zwei ausgewählte Welten](finder.jpg) | ![Mobile Startseite](mobil.jpg) | ![Angebot und freier Termin](kalender.jpg) |
 
-Die Buchungsübersicht begleitet die Eingabe und steht auf kleinen Bildschirmen vor dem Absenden. Das Formular führt bei Fehlern zum ersten betroffenen Feld. Preise und Dauer sind im Konzept noch offen. Bis das Studio die Werte einträgt, steht dort «folgt».
+Die Buchungsübersicht begleitet die Eingabe und steht auf kleinen Bildschirmen vor dem Absenden. Das Formular führt bei Fehlern zum ersten betroffenen Feld. Für das Studienprojekt gelten folgende Beispielkonditionen.
+
+| Shooting | Dauer | Preis |
+| --- | --- | --- |
+| Porträt | 60 Minuten | CHF 250.– |
+| Signature-Shooting mit Styling | 120 Minuten | CHF 490.– |
+
+Bei der ersten Aktivierung werden die Werte als Beispieldaten angelegt. Änderungen unter **Angebote** gelten für Startseite, Angebotsübersicht, Look-Finder und Buchung.
 
 ## Installation
 
