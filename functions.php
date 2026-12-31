@@ -51,7 +51,16 @@ function fi_image($p,$alt='',$class='',$priority=false,$fallback='') {
     }
     if($id && $p->post_type==='fi_serie'){
         $key=fi_series_photo($p,$class==='teaser',$class==='cover');
-        if($key)return fi_photo($key,$class,$priority);
+        if($key){
+            // Die letzten zwei Titelbilder sind im Bildverzeichnis dem Desktop vorbehalten.
+            $mobile=['28'=>'stark1','mutig2'=>'mutig1'][$key]??'';
+            if($mobile){
+                $src=esc_url(get_theme_file_uri('knips-'.$mobile.'.webp'));
+                $photo=fi_photo($key,$class,$priority,$mobile==='stark1'?'Porträt einer Frau in Schwarz':'Porträt einer Frau in warmem Rot');
+                return '<picture class="series-art"><source media="(max-width: 720px)" srcset="'.$src.'">'.$photo.'</picture>';
+            }
+            return fi_photo($key,$class,$priority);
+        }
     }
     if(!$file)return '';
     // Zusätzliche Motive nur für die mitgelieferten Beispiele. Beitragsbilder haben Vorrang.
@@ -119,4 +128,3 @@ function fi_contact(){
     if(is_email($email))echo '<a href="mailto:'.esc_attr($email).'">'.esc_html($email).'</a>';
     else echo '<a href="'.fi_url('kontakt').'">Kontakt</a>';
 }
-

@@ -12,9 +12,11 @@
     <?php if(has_custom_logo()): the_custom_logo(); else: ?>
         <a class="brand" href="<?=fi_url()?>"><?php bloginfo('name'); ?></a>
     <?php endif;?>
-    <?php if(is_page(fi_page('look'))): ?>
+    <?php if(is_page(fi_page('look')) || is_page(fi_page('termin'))): ?>
         <div class="progress" aria-hidden="true"><span></span><span></span></div>
-        <a href="<?=fi_url()?>" class="link close" aria-label="Look-Finder schliessen">Schliessen</a>
+        <?php if(is_page(fi_page('termin'))):?>
+            <button type="button" class="link close" aria-label="Zurück zur Buchung">Schliessen</button>
+        <?php else:?><a href="<?=fi_url()?>" class="link close" aria-label="Look-Finder schliessen">Schliessen</a><?php endif;?>
     <?php endif;?>
     <button class="menu" aria-label="Menü" aria-expanded="false" aria-controls="nav"><span></span></button>
     <nav id="nav" aria-label="Hauptnavigation">

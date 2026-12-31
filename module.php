@@ -15,17 +15,25 @@ function fi_motifs($world){
     }
 }
 function fi_all_looks(){
-    $feelings=fi_items('gefuehl');?>
-    <div class="apart overview-head"><h1>Alle 30 Looks</h1>
-    <a class="link" href="<?=fi_url('look')?>">Zum Look-Finder</a></div>
-    <?php foreach(fi_items('welt') as $world):
+    $feelings=fi_items('gefuehl');
+    $groups=[];
+    $count=0;
+    foreach(fi_items('welt') as $world){
         $pairs=iterator_to_array(fi_motifs($world));
-        if(!$pairs)continue;?>
-        <section class="all-looks"><h2><?=esc_html($world->post_title)?></h2>
-        <div><?php foreach($feelings as $feeling):
+        $visible=[];
+        foreach($feelings as $feeling){
             $key=get_post_meta($feeling->ID,'_fi_key',true);
-            if(!isset($pairs[$key]))continue;
-            [$picture,$scene,$ending]=$pairs[$key];?>
+            if(isset($pairs[$key]))$visible[]=[$feeling,...$pairs[$key]];
+        }
+        if($visible)$groups[]=[$world,$visible];
+        $count+=count($visible);
+    }?>
+    <div class="apart overview-head"><h1><?=$count?'Alle '.$count.' Looks':'Alle Looks'?></h1>
+    <a class="link" href="<?=fi_url('look')?>">Zum Look-Finder</a></div>
+    <?php if(!$count):?><p>Es gibt gerade keine Bildvorschläge. Im Look-Finder kannst du deine Auswahl selbst zusammenstellen.</p><?php endif;?>
+    <?php foreach($groups as [$world,$visible]):?>
+        <section class="all-looks"><h2><?=esc_html($world->post_title)?></h2>
+        <div><?php foreach($visible as [$feeling,$picture,$scene,$ending]):?>
             <a href="<?=fi_url('look',['welt'=>$world->ID,'ausstrahlung'=>$feeling->ID])?>">
                 <span class="frame"><?=$picture?:fi_image($world)?></span>
                 <h3><?=esc_html($feeling->post_title)?></h3>
@@ -66,10 +74,11 @@ function fi_gallery($home=false){
     <?php foreach(get_terms(['taxonomy'=>'fi_genre','hide_empty'=>true]) as $cat):?>
     <button data-filter="<?=$cat->term_id?>" aria-pressed="false"><?=esc_html($cat->name)?></button>
     <?php endforeach;?></div><?php } ?>
+    <?php if(!$home):?><p class="sr" id="series-count" role="status"></p><?php endif;?>
     <div class="gallery <?=$home?'selection':'collection'?>">
     <?php foreach($series as $s):$cats=get_the_terms($s,'fi_genre')?:[];?>
     <a class="series" data-motif="<?=esc_attr(fi_series_photo($s,$home))?>" data-cat="<?=esc_attr(implode(' ',wp_list_pluck($cats,'term_id')))?>" href="<?=esc_url(get_permalink($s))?>">
-        <span class="frame"><?=fi_image($s,'',$home?'teaser':'')?></span><h3><?=esc_html($home && $s->post_title==='Am Wasser'?'Im Freien':$s->post_title)?></h3><small><?=esc_html(implode(' · ',wp_list_pluck($cats,'name')))?></small>
+        <span class="frame"><?=fi_image($s,'',$home?'teaser':'')?></span><?php $title=esc_html($home && $s->post_title==='Am Wasser'?'Im Freien':$s->post_title);if($home):?><h3><?=$title?></h3><?php else:?><h2><?=$title?></h2><?php endif;?><small><?=esc_html(implode(' · ',wp_list_pluck($cats,'name')))?></small>
     </a><?php endforeach;?></div><?php
 }
 
@@ -103,8 +112,8 @@ function fi_cta(){?>
         <a class="btn" href="<?=fi_url('termin')?>">Termin buchen</a>
     </section>
 <?php }
-function fi_look(){ ?>
-<noscript>Für den Look-Finder brauchst du JavaScript. <a class="link" href="<?=fi_url('termin')?>">Direkt zur Buchung</a></noscript>
+function fi_look($inline=false){ ?>
+<?php if(!$inline):?><noscript>Für den Look-Finder brauchst du JavaScript. <a class="link" href="<?=fi_url('kontakt')?>">Schreib mir direkt</a></noscript><?php endif;?>
 <div id="finder">
     <section class="choose">
         <div class="center">
@@ -114,10 +123,11 @@ function fi_look(){ ?>
         </div>
         <?php fi_worlds();?>
         <div class="apart controls">
-            <div class="actions"><span>Du weisst schon genau, was du möchtest?</span><a class="btn outline" href="<?=fi_url('termin')?>">Direkt buchen</a></div>
+            <?php if($inline):?><button type="button" class="link" data-cancel>Zurück zur Buchung</button>
+            <?php else:?><div class="actions"><span>Du weisst schon genau, was du möchtest?</span><a class="btn outline" href="<?=fi_url('termin')?>">Direkt buchen</a></div><?php endif;?>
             <div class="actions"><span aria-live="polite" id="n-world"></span><button class="btn" id="world-next">Weiter</button></div>
         </div>
-        <div class="center all-link"><a class="link" href="<?=fi_url('look',['ansicht'=>'alle'])?>">Alle 30 Looks ansehen</a></div>
+        <?php if(!$inline):?><div class="center all-link"><a class="link" href="<?=fi_url('look',['ansicht'=>'alle'])?>">Alle Looks ansehen</a></div><?php endif;?>
     </section>
     <section hidden class="feature sense">
         <div id="portrait"><?=fi_photo('15')?></div>
@@ -148,7 +158,9 @@ function fi_look(){ ?>
                 <p class="step">Dein Look</p>
                 <h1 id="result-title" tabindex="-1"></h1>
                 <p id="feel-text"></p><p id="mood-text"></p><p id="feeling-copy">Der Look ist der Anfang. Jeder Mensch ist anders, darum wird auch dein Shooting anders.</p>
-                <button class="link" data-back>Auswahl ändern</button> <a class="link" id="reset-look" href="<?=fi_url('look')?>">Nochmals von vorn</a>
+                <button class="link" data-back>Auswahl ändern</button>
+                <?php if($inline):?><button type="button" class="link" data-cancel>Abbrechen</button>
+                <?php else:?><a class="link" id="reset-look" href="<?=fi_url('look')?>">Nochmals von vorn</a><?php endif;?>
             </div>
         </div>
         <div class="wishes">
@@ -169,7 +181,8 @@ function fi_look(){ ?>
                 <h2>Was wünschst du dir?</h2>
                 <label for="ideas">Deine Wünsche und Ideen (freiwillig)</label>
                 <textarea id="ideas" rows="4" maxlength="2000" placeholder="Ort, Kleidung, Musik oder was du brauchst, um dich wohlzufühlen"></textarea>
-                <a class="btn" id="with-look" href="<?=fi_url('termin',['look'=>1])?>">Mit diesem Look buchen</a>
+                <?php if($inline):?><button type="button" class="btn" id="with-look">Look übernehmen</button>
+                <?php else:?><a class="btn" id="with-look" href="<?=fi_url('termin',['look'=>1])?>">Mit diesem Look buchen</a><?php endif;?>
             </div>
         </div>
     </section>
@@ -190,7 +203,7 @@ function fi_question(){?>
     <label>Deine Nachricht<textarea rows="4" name="notes" required maxlength="2000" aria-describedby="notes-error"></textarea><small class="error" id="notes-error"></small></label>
     <button class="btn">Nachricht senden</button>
     </form>
-    <small>Wie ich mit deinen Angaben umgehe, steht in der <a class="link" href="<?=fi_url('datenschutz')?>">Datenschutzerklärung</a>.</small>
+    <small>Studienprojekt · Bitte nur Testdaten verwenden. Die Nachricht geht per E-Mail ans Studio. Mehr dazu in der <a class="link" href="<?=fi_url('datenschutz')?>">Datenschutzerklärung</a>.</small>
     <p>Du möchtest einen Termin? &nbsp; <a class="link" href="<?=fi_url('termin')?>">Direkt buchen</a></p></div>
 
     <div hidden id="sent" tabindex="-1"><h1>Danke, <span></span>.<br>Deine Nachricht wurde versendet.</h1>
@@ -204,7 +217,7 @@ function fi_booking(){
     <?php if(!$offers):?>
     <div class="empty"><h2>Im Moment ist kein Termin frei.</h2><p>Du hast schon ein Datum im Kopf? Melde dich bei mir, dann schauen wir gemeinsam.</p><a class="link" href="<?=fi_url('kontakt',isset($_GET['look'])?['look'=>1]:[])?>">Schreib mir</a></div></div>
     <?php return;endif;?>
-    <noscript>Bitte aktiviere JavaScript für die Terminwahl. <?php if(get_theme_mod("fi_contact"))fi_contact();?></noscript>
+    <noscript>Für die Terminwahl brauchst du JavaScript. <a class="link" href="<?=fi_url('kontakt')?>">Schreib mir direkt</a></noscript>
     <form id="booking" action="<?=esc_url(admin_url('admin-ajax.php'))?>" method="post">
     <input type="hidden" name="action" value="fi_book">
     <?php wp_nonce_field('fi_booking','nonce',false);?>
@@ -264,7 +277,7 @@ function fi_booking(){
     <aside id="review" class="wash" aria-label="Zusammenfassung">
         <div class="summary-image"><?=fi_photo('37')?></div>
         <div>
-            <div class="apart"><h2>Deine Buchung</h2><a hidden class="link" id="edit-look" href="<?=fi_url('look',['editlook'=>1])?>">Look ändern</a></div>
+            <div class="apart"><h2>Deine Buchung</h2><button type="button" hidden class="link" id="edit-look">Look ändern</button></div>
             <dl aria-live="polite">
                 <div hidden id="look-summary"><dt>Deine Seite</dt><dd></dd></div>
                 <div hidden id="feel-summary"><dt>Ausstrahlung</dt><dd></dd></div>
@@ -274,7 +287,8 @@ function fi_booking(){
             </dl>
             <small>Nach deiner Anfrage bestätige ich den Termin persönlich per E-Mail.</small>
         </div>
-        <div id="unsure"><h3>Noch keine Idee?</h3><p>Der Look-Finder zeigt dir in zwei Schritten, was zu dir passt.</p><a class="link" href="<?=fi_url('look')?>">Look finden</a></div>
+        <p id="look-status" role="status" class="sr"></p>
+        <div id="unsure"><h3>Noch keine Idee?</h3><p>Der Look-Finder zeigt dir in zwei Schritten, was zu dir passt.</p><a class="link" id="add-look" href="<?=fi_url('look')?>">Look finden</a></div>
     </aside>
     <div class="submit" <?=$slots?'':'hidden'?>>
         <p>Studienprojekt mit Testterminen. Beim Absenden werden E-Mails verschickt. <a class="link" href="<?=fi_url('datenschutz')?>" target="_blank" rel="noopener">Datenschutz</a></p>
@@ -287,4 +301,5 @@ function fi_booking(){
         <div><h1>Danke, <span></span>.<br>Ich freue mich auf dich.</h1><p></p><dl></dl><a href="<?=fi_url('portfolio')?>" class="link">Portfolio ansehen</a></div>
     </section>
     </div>
+    <template id="edit-finder"><?php fi_look(true);?></template>
 <?php }

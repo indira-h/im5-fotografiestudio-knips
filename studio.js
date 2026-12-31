@@ -29,7 +29,7 @@
   const collection = $('.collection');
   if (collection) {
     const entries = all('.collection .series');
-    const mobile=matchMedia('(max-width:720px)');
+    const filters=all('[data-filter]');
     if ('ResizeObserver' in window) {
       collection.classList.add('stagger');
       const resize = new ResizeObserver(items => {
@@ -45,30 +45,46 @@
       const filter = button.dataset.filter;
       let count = 0;
       for (const entry of entries) {
-        entry.hidden = (mobile.matches && ['28','mutig2'].includes(entry.dataset.motif)) ||
-          (filter!=='all' && !entry.dataset.cat.split(' ').includes(filter));
+        entry.hidden = filter!=='all' && !entry.dataset.cat.split(' ').includes(filter);
         if (!entry.hidden) {
           entry.classList.toggle('wide', count % 4 === 1 || count % 4 === 2);
           entry.style.gridColumn = String(count % 2 + 1);
           count++;
         }
       }
+      $('#series-count').textContent=count===1?'Eine Serie sichtbar.':count+' Serien sichtbar.';
     }
-    all('[data-filter]').forEach(button => button.onclick = () => filterBy(button));
-    filterBy($('[data-filter]'));
-    mobile.addEventListener('change',()=>filterBy($('[data-filter][aria-pressed=true]')));
+    filters.forEach(button => button.onclick = () => {
+      filterBy(button);
+      const url=new URL(location.href);
+      if(button.dataset.filter==='all') url.searchParams.delete('kategorie');
+      else url.searchParams.set('kategorie',button.dataset.filter);
+      history.replaceState(history.state,'',url);
+    });
+    filterBy(filters.find(b=>b.dataset.filter===params.get('kategorie'))||filters[0]);
   }
 
-  if ($('#finder')) {
+  // Kontaktdaten und Termin bleiben beim Bearbeiten im bestehenden Formular.
+  // Der temporäre Entwurf enthält nur die Auswahl und die freiwilligen Wünsche.
+  function readLook() {
+    try {
+      const data=JSON.parse(sessionStorage.getItem(key));
+      if(data && Date.now()-data.time<3600000 && Array.isArray(data.worlds) && Array.isArray(data.feel))return data;
+      sessionStorage.removeItem(key);
+    } catch {}
+    return null;
+  }
+  function setupFinder(draft=null, onApply=null) {
     const worlds = [], feelings = [], steps = all('#finder>section');
     const next = $('#world-next'), result = $('#result-next'), book = $('#with-look');
     let stage = 0, offer;
     function show(n) {
       stage = n;
       steps.forEach((step,i) => step.hidden = i !== n);
-      header.classList.toggle('focused', n < 2);
+      header.classList.toggle('focused', !!onApply || n < 2);
+      $('.progress').hidden=n===2;
       header.classList.toggle('second', n === 1);
-      $('footer').hidden = n < 2;
+      $('footer').hidden = !!onApply || n < 2;
       steps[n].querySelector('h1').focus({preventScroll:true});
       window.scrollTo(0,0);
     }
@@ -100,17 +116,17 @@
     }
     const tiles = choices('button.world',worlds,$('#n-world'));
     const energyTiles=choices('.feelings button',feelings,$('#n-feel'));
-    tiles.find(b => b.dataset.id === params.get('welt'))?.click();
-    if(params.has('editlook')){
-      try{
-        const draft=JSON.parse(sessionStorage.getItem(key));
-        if(draft && Date.now()-draft.time<3600000){
-          draft.worlds.forEach(id=>tiles.find(t=>t.dataset.id===id)?.click());
-          draft.feel.forEach(id=>energyTiles.find(t=>t.dataset.id===id)?.click());
-          $('#ideas').value=draft.notes;
-        }
-      }catch{}
+    const overview=$('#finder .all-link a');
+    if(overview){
+      const active=new Set(energyTiles.map(b=>b.dataset.key));
+      const total=all('#finder .world template').filter(t=>active.has(t.dataset.key)).length;
+      if(total>1)overview.textContent='Alle '+total+' Looks ansehen';
     }
+    if(draft){
+      draft.worlds.forEach(id=>tiles.find(t=>t.dataset.id===id)?.click());
+      draft.feel.forEach(id=>energyTiles.find(t=>t.dataset.id===id)?.click());
+      $('#ideas').value=draft.notes || '';
+    } else if(!onApply) tiles.find(b=>b.dataset.id===params.get('welt'))?.click();
     const nameOf = b => b.querySelector('.label').textContent;
     const photos = () => worlds.map(b => b.querySelector('img')).filter(Boolean);
     function need(output, message) {
@@ -148,8 +164,7 @@
       for(const world of worlds) world.querySelectorAll('template').forEach(t=>add(t.content.querySelector('img')));
       $('#mood').replaceChildren(...chosen.values());
     }
-    header.classList.add('focused');
-    $('footer').hidden = true;
+    show(0);
     next.onclick = () => {
       if (!worlds.length) return need($('#n-world'),'Nimm mindestens eine Seite, dann geht es weiter.');
       show(1);
@@ -175,13 +190,14 @@
       show(2);
     };
     const initialFeeling=energyTiles.find(b=>b.dataset.id===params.get('ausstrahlung'));
-    if(worlds.length && initialFeeling && !params.has('editlook')){
+    if(!onApply && worlds.length && initialFeeling && !params.has('editlook')){
       initialFeeling.click();
       result.click();
     }
     book.onclick = e => {
       const data = {worlds:worlds.map(b=>b.dataset.id),feel:feelings.map(b=>b.dataset.id),
         sides:worlds.map(nameOf).join(' und '),energy:feelings.map(nameOf).join(' und '),offer,notes:$('#ideas').value,title:[...worlds,...feelings].map(nameOf).join(' · '),time:Date.now()};
+      if(onApply) return onApply(data);
       try { sessionStorage.setItem(key,JSON.stringify(data)); }
       catch {
         if (!confirm('Dein Browser blockiert die Übernahme. Ohne gespeicherten Look weiter?')) e.preventDefault();
@@ -189,14 +205,12 @@
     };
   }
 
+  if($('#finder')) setupFinder(params.has('editlook')?readLook():null);
   const question = $('#question');
   if (question) {
-    if (params.has('look')) {
-      try {
-        const draft=JSON.parse(sessionStorage.getItem(key));
-        if (draft && Date.now()-draft.time < 3600000)
-          question.elements.notes.value=(draft.title+'\n'+draft.notes).slice(0,2000);
-      } catch {}
+    if(params.has('look')){
+      const draft=readLook();
+      if(draft)question.elements.notes.value=(draft.title+'\n'+draft.notes).slice(0,2000);
     }
     question.noValidate=true;
     const required=[question.elements.person,question.elements.email,question.elements.notes];
@@ -209,6 +223,7 @@
     question.onsubmit=async e=>{
       e.preventDefault();
       const status=$('#question [role=alert]'), send=$('#question button');
+      if(send.disabled)return;
       const errors=required.filter(input=>!validate(input));
       if(errors.length){
         status.textContent='Deine Nachricht ist noch nicht weg. Bitte prüfe die markierten Angaben. Dein Text bleibt stehen.';
@@ -218,12 +233,14 @@
       status.textContent='';
       send.disabled=true;
       send.textContent='Wird gesendet …';
+      const data=new FormData(question);
+      required.forEach(input=>input.readOnly=true);
       try {
-        const response=await fetch(question.getAttribute('action'),{method:'POST',body:new FormData(question)});
+        const response=await fetch(question.getAttribute('action'),{method:'POST',body:data});
         const reply=await response.json();
         status.textContent=reply.data.message;
         if(reply.success) {
-          $('#sent span').textContent=question.elements.person.value.trim().split(/\s+/)[0];
+          $('#sent span').textContent=data.get('person').trim().split(/\s+/)[0];
           question.reset();
           $('#write').hidden=true;
           $('#sent').hidden=false;
@@ -233,41 +250,86 @@
       } catch {
         status.textContent='Keine eindeutige Antwort. Bitte prüfe deine Verbindung.';
         send.disabled=false;
-      } finally {send.textContent='Nachricht senden';}
+      } finally {required.forEach(input=>input.readOnly=false);send.textContent='Nachricht senden';}
     };
   }
   const form = $('#booking');
   if (!form) return;
   const fields = form.elements;
-  let look;
-  if (params.has('look')) {
-    try {look = JSON.parse(sessionStorage.getItem(key));} catch {}
-    if (look && Array.isArray(look.worlds) && Array.isArray(look.feel) && Date.now()-look.time < 3600000) {
-      fields.worlds.value = look.worlds.join(',');
-      fields.feel.value = look.feel.join(',');
-      fields.notes.value = look.notes;
-      $('#look-summary').hidden = false;
-      $('#feel-summary').hidden = false;
-      $('#edit-look').hidden = false;
-      $('#edit-look').onclick=()=>{
-        look.notes=fields.notes.value;
-        try{sessionStorage.setItem(key,JSON.stringify(look));}catch{}
-      };
-      $('#unsure').hidden = true;
-      $('#look-summary dd').textContent = look.sides;
-      $('#feel-summary dd').textContent = look.energy;
-    } else look = null;
-  }
+  let look=null;
   const radios = all('input[name="offer"]');
-  const preset = look?.offer || params.get('angebot');
-  const selected = radios.find(b=>b.value===preset);
-  if (selected) selected.checked = true;
+  const review=$('#review');
+  function applyLook(data) {
+    const offer=radios.find(r=>r.value===data.offer);
+    // Eine bewusst abweichende Angebotswahl bleibt bei einer Korrektur erhalten.
+    if(offer && (!fields.offer.value || fields.offer.value===look?.offer))offer.checked=true;
+    look=data;
+    fields.worlds.value=data.worlds.join(',');
+    fields.feel.value=data.feel.join(',');
+    fields.notes.value=data.notes;
+    $('#look-summary').hidden=$('#feel-summary').hidden=$('#edit-look').hidden=false;
+    $('#unsure').hidden=true;
+    $('#look-summary dd').textContent=data.sides;
+    $('#feel-summary dd').textContent=data.energy;
+    if(fields.offer.value)$('#offer-error').textContent='';
+    const contact=$('#no-times a');
+    if(contact){
+      const url=new URL(contact.href);
+      url.searchParams.set('look','1');
+      contact.href=url.href;
+      contact.onclick=()=>{
+        try{sessionStorage.setItem(key,JSON.stringify({...look,notes:fields.notes.value}));}catch{}
+      };
+    }
+  }
+  const incoming=params.has('look')?readLook():null;
+  if(incoming)applyLook(incoming);
+  else {
+    const preset=radios.find(r=>r.value===params.get('angebot'));
+    if(preset)preset.checked=true;
+  }
+  function editLook(event) {
+    event.preventDefault();
+    const page=$('.booking-page'),trigger=event.currentTarget;
+    const back=$('.top .close');
+    const startY=window.scrollY;
+    page.hidden=true;
+    page.after($('#edit-finder').content.cloneNode(true));
+    const close=(updated=null)=>{
+      $('#finder').remove();
+      page.hidden=false;
+      header.classList.remove('focused','second');
+      $('footer').hidden=false;
+      back.onclick=null;
+      document.removeEventListener('keydown',escape);
+      if(updated){
+        applyLook(updated);
+        try{sessionStorage.setItem(key,JSON.stringify(updated));}catch{}
+        summary();
+        clearHint();
+        $('#look-status').textContent='Dein Look wurde übernommen. '+updated.sides+' mit '+updated.energy+'.';
+      }
+      window.scrollTo(0,startY);
+      (updated?$('#edit-look'):trigger).focus({preventScroll:true});
+    };
+    const escape=e=>{if(e.key==='Escape')close();};
+    document.addEventListener('keydown',escape);
+    back.onclick=()=>close();
+    all('[data-cancel]').forEach(b=>b.onclick=()=>close());
+    const draft=look || {worlds:[],feel:[]};
+    setupFinder({...draft,notes:fields.notes.value},close);
+  }
+  $('#edit-look').onclick=editLook;
+  $('#add-look').onclick=editLook;
   let slots = JSON.parse($('.calendar').dataset.slots);
   let months = [...new Set(slots.map(s=>s.starts.slice(0,7)))];
   let current = 0;
   const err = $('#booking-error');
   const hours = $('#hours');
   const calendar = $('#days');
+  function clearHint(){
+    if(fields.slot.value && fields.offer.value && !form.querySelector('[aria-invalid=true]'))err.textContent='';
+  }
   function button(text,click) {
     const b = document.createElement('button');
     b.type='button';
@@ -291,14 +353,14 @@
   }
   radios.forEach(b=>b.onchange=()=>{
     $('#offer-error').textContent='';
-    if(fields.slot.value && !form.querySelector('[aria-invalid=true]'))err.textContent='';
+    clearHint();
     summary();
   });
   function showHours(day,available) {
     const timeButtons=available.map(s=>button(s.starts.slice(11,16), b=>{
       fields.slot.value=s.id;
       all('#hours button').forEach(el=>el.setAttribute('aria-pressed',el===b));
-      err.textContent='';
+      clearHint();
       $('#slot-error').textContent='';
       summary();
     }));
@@ -308,6 +370,7 @@
     $('#day').textContent=new Date(pickedDay+'T12:00:00').toLocaleDateString('de-CH',
       {weekday:'long',day:'numeric',month:'long'});
     $('#slot-error').textContent='';
+    if(timeButtons.length && err.textContent)$('#slot-error').textContent='Wähle bitte eine Uhrzeit.';
     hours.replaceChildren(...timeButtons);
     summary();
   }
@@ -358,7 +421,7 @@
     if (input.name==='email' && (!input.validity.valid || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)))
       message='Die Adresse ist unvollständig, zum Beispiel name@example.ch.';
     if (input.name==='notes' && !value) message='Bitte schreib mir eine Nachricht.';
-    if (input.name==='phone' && value && !/^[+0-9 ()./-]{5,40}$/.test(value))
+    if (input.name==='phone' && value && (!/^[+0-9 ()./-]{5,40}$/.test(value) || value.replace(/\D/g,'').length<5))
       message='Prüfe bitte die Telefonnummer oder lass das Feld leer.';
     $('#'+input.name+'-error').textContent=message;
     input.setAttribute('aria-invalid',Boolean(message));
@@ -370,7 +433,7 @@
     input.oninput=()=>{
       if(input.getAttribute('aria-invalid')==='true'){
         validate(input);
-        if(!form.querySelector('[aria-invalid=true]') && fields.offer.value && fields.slot.value)err.textContent='';
+        clearHint();
       }
     };
   }
@@ -394,30 +457,43 @@
       return;
     }
     const send=$('#send');
+    if(send.disabled)return;
     send.disabled=true;
     err.textContent='';
     send.textContent='Wird gesendet …';
     const data=new FormData(form);
+    // Während der Anfrage darf die sichtbare Auswahl nicht von den gesendeten Daten abweichen.
+    const lock=busy=>{
+      form.setAttribute('aria-busy',String(busy));
+      $('.booking-fields').inert=busy;
+      review.inert=busy;
+    };
+    lock(true);
     try {
       const response=await fetch(form.getAttribute('action'),{method:'POST',body:data});
       const reply=await response.json();
       if(!reply.success){
-        if(response.status===409){
-          slots=slots.filter(s=>String(s.id)!==data.get('slot'));
-          months=[...new Set(slots.map(s=>s.starts.slice(0,7)))];
-          const sameDay=slots.filter(s=>s.starts.startsWith(pickedDay));
-          current=Math.max(0,months.indexOf(pickedDay.slice(0,7)));
-          const active=$('#days button[aria-pressed=true]');
-          if(sameDay.length && active)showHours(active,sameDay);
-          else month();
-          $('#booking-hour').textContent='Bitte neu wählen';
-        }
+        lock(false);
         err.textContent=reply.data.message;
-        if(response.status!==409)err.scrollIntoView({block:'center'});
         if(response.status===409){
-          $('#slot-error').textContent=reply.data.message;
-          ($('#hours button') || $('#days button') || $('#slot-error')).focus();
-        }
+          // Die komplette freie Liste ist massgeblich, auch bei Änderungen aus einem zweiten Tab.
+          const previous=pickedDay;
+          slots=reply.data.slots??slots.filter(s=>String(s.id)!==data.get('slot'));
+          months=[...new Set(slots.map(s=>s.starts.slice(0,7)))];
+          current=Math.max(0,months.indexOf(previous.slice(0,7)));
+          month();
+          const sameDay=slots.filter(s=>s.starts.startsWith(previous));
+          if(sameDay.length){
+            const sameButton=all('#days button').find(b=>Number(b.textContent)===Number(previous.slice(-2)));
+            if(sameButton)showHours(sameButton,sameDay);
+          }
+          if(months.length){
+            $('#slot-error').textContent=reply.data.message;
+            ($('#hours button') || $('#days button') || $('#slot-error')).focus();
+          }else{
+            $('#no-times a').focus();
+          }
+        }else err.scrollIntoView({block:'center'});
         return;
       }
       form.hidden=true;
@@ -445,6 +521,6 @@
     } catch {
       err.textContent='Keine eindeutige Antwort. Bitte prüfe vor einer weiteren Anfrage deine E-Mails oder kontaktiere das Studio.';
       err.scrollIntoView({block:'center'});
-    } finally {send.textContent="Termin buchen";send.disabled=!months.length;}
+    } finally {lock(false);send.textContent="Termin buchen";send.disabled=!months.length;}
   };
 })();

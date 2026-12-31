@@ -67,16 +67,16 @@ function fi_photos(){
         'traum5'=>['Frau mit Blüten im ausgebreiteten Haar','@domenika','https://unsplash.com/photos/WSH-upIXDNA'],
     ];
 }
-function fi_photo($key,$class='',$priority=false){
+function fi_photo($key,$class='',$priority=false,$alt=''){
     $photos=fi_photos();
     if(!isset($photos[$key]))return '';
     $path='knips-'.$key.'.webp';
     // Die beiden Magnific-Dateien gehören nur zur gehosteten Website.
     if(!is_file(__DIR__.'/'.$path)){
-        return fi_image($key==='23'?'glamour':'abend','',$class,$priority);
+        return fi_image((string)$key==='23'?'glamour':'abend','',$class,$priority);
     }
     return sprintf('<img class="%s" src="%s" alt="%s" %s>',esc_attr($class),esc_url(get_theme_file_uri($path)),
-        esc_attr($photos[$key][0]),$priority?'fetchpriority="high"':'loading="lazy" decoding="async"');
+        esc_attr($alt?:$photos[$key][0]),$priority?'fetchpriority="high"':'loading="lazy" decoding="async"');
 }
 function fi_series_photo($post,$home=false,$detail=false){
     $file=get_post_meta($post->ID,'_fi_image',true);

@@ -75,6 +75,8 @@ if($key==='ich'): ?>
         <div class="prose credits">
         <?php if($key==='datenschutz'):?>
             <h2>Wenn du mir schreibst</h2><p>Das Kontaktformular sendet deinen Namen, deine E-Mail-Adresse und deine Nachricht per E-Mail ans Studio. Deine Nachricht dient der Beantwortung deiner Anfrage.</p>
+            <h2>Speicherung und Versand</h2><p>Die Website und ihre Datenbank laufen bei Infomaniak. Buchungs- und Kontaktmails werden über ein eigenes Postfach bei Infomaniak versendet. Die Buchungsverwaltung entfernt bei einer Absage die persönlichen Angaben aus dem Termin. Bereits versendete Nachrichten bleiben davon unberührt.</p>
+            <p>Deine Look-Auswahl und die Wünsche werden im aktuellen Tab bis zur erfolgreichen Anfrage zwischengespeichert. Nach einer Stunde wird der Entwurf beim nächsten Aufruf nicht mehr übernommen. Kontaktdaten bleiben beim Bearbeiten des Looks im Formular.</p>
             <h2>Wie du deine Angaben löschen lässt</h2>
         <?php else:?><h2>Kontakt</h2><?php endif;?>
         <a class="link" href="<?=fi_url('kontakt')?>">Schreib mir über das Kontaktformular</a>
