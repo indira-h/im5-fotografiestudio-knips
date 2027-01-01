@@ -322,7 +322,23 @@
   $('#edit-look').onclick=editLook;
   $('#add-look').onclick=editLook;
   let slots = JSON.parse($('.calendar').dataset.slots);
-  let months = [...new Set(slots.map(s=>s.starts.slice(0,7)))];
+  const monthSelect=$('#month');
+  const byDay=new Map();
+  let months=[];
+  function indexSlots() {
+    byDay.clear();
+    for(const slot of slots){
+      const day=slot.starts.slice(0,10);
+      if(!byDay.has(day))byDay.set(day,[]);
+      byDay.get(day).push(slot);
+    }
+    months=[...new Set([...byDay.keys()].map(day=>day.slice(0,7)))].sort();
+    monthSelect.replaceChildren(...months.map(prefix=>{
+      const date=new Date(prefix+'-01T12:00:00');
+      return new Option(date.toLocaleDateString('de-CH',{month:'long',year:'numeric'}),prefix);
+    }));
+  }
+  indexSlots();
   let current = 0;
   const err = $('#booking-error');
   const hours = $('#hours');
@@ -395,7 +411,9 @@
     const prefix=months[current];
     const [year,m]=prefix.split('-').map(Number);
     const first=new Date(year,m-1,1);
-    $('#month').textContent=first.toLocaleDateString('de-CH',{month:'long',year:'numeric'});
+    monthSelect.value=prefix;
+    const labelText=monthSelect.selectedOptions[0].textContent;
+    $('#month-status').textContent=labelText;
     for (const label of ['Mo','Di','Mi','Do','Fr','Sa','So']) {
       const h=document.createElement('strong');
       h.textContent=label;
@@ -404,13 +422,14 @@
     for(let j=0;j<(first.getDay()+6)%7;j++) calendar.append(document.createElement('span'));
     for(let d=1;d<=new Date(year,m,0).getDate();d++){
       const date=prefix+'-'+String(d).padStart(2,'0');
-      const available=slots.filter(s=>s.starts.startsWith(date));
+      const available=byDay.get(date)??[];
       const el=available.length?button(d,b=>showHours(b,available)):document.createElement('span');
       el.textContent=d;
-      if(available.length)el.setAttribute('aria-label',d+'. '+$('#month').textContent);
+      if(available.length)el.setAttribute('aria-label',d+'. '+labelText);
       calendar.append(el);
     }
   }
+  monthSelect.onchange=()=>{current=monthSelect.selectedIndex;month();};
   $('#prev').onclick=()=>{current--;month();};
   $('#next').onclick=()=>{current++;month();};
   month();
@@ -479,10 +498,10 @@
           // Die komplette freie Liste ist massgeblich, auch bei Änderungen aus einem zweiten Tab.
           const previous=pickedDay;
           slots=reply.data.slots??slots.filter(s=>String(s.id)!==data.get('slot'));
-          months=[...new Set(slots.map(s=>s.starts.slice(0,7)))];
+          indexSlots();
           current=Math.max(0,months.indexOf(previous.slice(0,7)));
           month();
-          const sameDay=slots.filter(s=>s.starts.startsWith(previous));
+          const sameDay=byDay.get(previous)??[];
           if(sameDay.length){
             const sameButton=all('#days button').find(b=>Number(b.textContent)===Number(previous.slice(-2)));
             if(sameButton)showHours(sameButton,sameDay);

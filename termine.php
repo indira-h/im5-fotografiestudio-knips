@@ -147,6 +147,42 @@ function fi_holidays($year){
     set_transient($key,$out,DAY_IN_SECONDS);
     return $out;
 }
+// Nur auf ausdrücklichen Wunsch im Dashboard. Eine erneute Freigabe darf
+// bestehende Anfragen, Bestätigungen und individuelle Zeiten nie überschreiben.
+function fi_fill_test_year(int $year){
+    global $wpdb;
+    $table=fi_table();
+    $zone=new DateTimeZone('Europe/Zurich');
+    $now=fi_now();
+    $thisYear=(int)substr($now,0,4);
+    if(!in_array($year,[$thisYear,$thisYear+1],true))return false;
+    $start=new DateTimeImmutable($year.'-01-01',$zone);
+    $end=$start->modify('+1 year');
+    $existing=$wpdb->get_col($wpdb->prepare(
+        "SELECT starts FROM $table WHERE starts >= %s AND starts < %s",
+        $start->format('Y-m-d H:i:s'),$end->format('Y-m-d H:i:s')
+    ));
+    if($wpdb->last_error)return false;
+    $occupied=[];
+    foreach($existing as $time)$occupied[substr($time,0,10)][]=substr($time,11,5);
+    $times=[];
+    for($day=$start;$day<$end;$day=$day->modify('+1 day')){
+        $date=$day->format('Y-m-d');
+        $morning=$afternoon=false;
+        foreach($occupied[$date]??[] as $time){
+            if($time<'12:00')$morning=true;
+            else $afternoon=true;
+        }
+        foreach(['10:00'=>$morning,'14:00'=>$afternoon] as $hour=>$taken){
+            $value=$date.' '.$hour.':00';
+            if(!$taken && $value>$now)$times[]=$value;
+        }
+    }
+    if(!$times)return 0;
+    // Ein einziges INSERT. Der eindeutige Startzeitpunkt schützt auch bei parallelen Freigaben.
+    $values=implode(',',array_fill(0,count($times),"(%s,'','')"));
+    return $wpdb->query($wpdb->prepare("INSERT INTO $table (starts,notes,mood) VALUES $values",$times));
+}
 add_action('admin_post_fi_manage',function(){
     global $wpdb;
     if(!current_user_can('manage_options'))wp_die('Kein Zugriff');
@@ -156,6 +192,11 @@ add_action('admin_post_fi_manage',function(){
     $id=absint(fi_input('id'));
     $ver=absint(fi_input('revision'));
     $ok=false;
+    if($op==='testjahr'){
+        $added=fi_fill_test_year((int)fi_input('year'));
+        $result=$added===false?'saved=0':'added='.(int)$added;
+        wp_safe_redirect(admin_url('admin.php?page=fi-termine&'.$result));exit;
+    }
     if($op==='neu'){
         $value=fi_input('date').' '.fi_input('time');
         $time=DateTimeImmutable::createFromFormat('!Y-m-d H:i',$value,new DateTimeZone('Europe/Zurich'));
@@ -177,7 +218,9 @@ add_action('admin_post_fi_manage',function(){
             if($ok){$row->revision++;fi_notify($row,'abgesagt');}
         }
     }
-    wp_safe_redirect(admin_url('admin.php?page=fi-termine&saved='.($ok?'1':'0')));exit;
+    $view=$op==='neu' && $ok ? substr($value,0,7) : fi_input('monat');
+    if(!preg_match('/^(?:anfragen|\d{4}-\d{2})$/D',$view))$view='';
+    wp_safe_redirect(add_query_arg(['page'=>'fi-termine','saved'=>$ok?1:0,'monat'=>$view],admin_url('admin.php')));exit;
 });
 function fi_admin(){
     global $wpdb;
@@ -185,10 +228,24 @@ function fi_admin(){
     $first=fi_holidays($year);
     $second=fi_holidays($year+1);
     $holidays=($first??[])+($second??[]);
-    $rows=$wpdb->get_results("SELECT * FROM ".fi_table()." ORDER BY starts");
+    $table=fi_table();
+    $times=$wpdb->get_col("SELECT starts FROM $table ORDER BY starts");
+    $months=array_unique(array_map(static fn($s)=>substr($s,0,7),$times));
+    $view=isset($_GET['monat']) && is_string($_GET['monat']) ? sanitize_text_field(wp_unslash($_GET['monat'])) : '';
+    if($view!=='anfragen' && !in_array($view,$months,true)){
+        $view='';
+        foreach($times as $time)if($time>fi_now()){$view=substr($time,0,7);break;}
+        if(!$view)$view=$months?end($months):'anfragen';
+    }
+    $where=$view==='anfragen' ? "status <> 'frei'" : $wpdb->prepare("starts LIKE %s",$view.'-%');
+    $rows=$wpdb->get_results("SELECT * FROM $table WHERE $where ORDER BY starts");
+    $pending=(int)$wpdb->get_var("SELECT count(*) FROM $table WHERE status='offen'");
     ?>
     <div class="wrap"><h1>Shooting-Termine</h1>
     <?php if(isset($_GET['saved']))echo $_GET['saved']==='1'?'<p>Änderung gespeichert.</p>':'<p>Keine Änderung. Prüfe Datum, Uhrzeit oder Buchungsstatus.</p>';?>
+    <?php if(isset($_GET['added'])):?>
+        <div class="notice notice-success"><p><?=absint($_GET['added'])?> neue Testzeiten. Bestehende Termine und Buchungen blieben erhalten.</p></div>
+    <?php endif;?>
     <h2>Termin freigeben · Schweizer Zeit</h2>
     <form action="<?=esc_url(admin_url('admin-post.php'))?>" method="post">
         <?php wp_nonce_field('fi_manage');?>
@@ -212,7 +269,30 @@ function fi_admin(){
         };
     })();
     </script>
+    <details style="margin:1em 0">
+        <summary style="cursor:pointer">Testjahr ergänzen</summary>
+        <p>Legt für jeden zukünftigen Tag um 10.00 und 14.00 Uhr je eine Testzeit an, auch am Wochenende und an Feiertagen.
+        Ein belegter oder freier Vor- bzw. Nachmittag bleibt unverändert. Entfernte Zeiten können wieder erscheinen. Es werden keine Mails verschickt.</p>
+        <form method="post" action="<?=esc_url(admin_url('admin-post.php'))?>">
+            <input type="hidden" name="_wpnonce" value="<?=esc_attr(wp_create_nonce('fi_manage'))?>">
+            <input type="hidden" name="action" value="fi_manage">
+            <label>Kalenderjahr <select name="year"><option><?=$year?></option><option><?=$year+1?></option></select></label>
+            <button type="submit" class="button" name="operation" value="testjahr">Testzeiten ergänzen</button>
+        </form>
+    </details>
     <h2>Anfragen und Verfügbarkeit</h2>
+    <form method="get" style="margin:0 0 1em">
+        <input type="hidden" name="page" value="fi-termine">
+        <label>Ansicht <select name="monat">
+            <option value="anfragen" <?php selected($view,'anfragen');?>>Alle Buchungen (<?=$pending?> offen)</option>
+            <?php foreach($months as $item):?>
+                <option value="<?=esc_attr($item)?>" <?php selected($view,$item);?>><?=esc_html(wp_date('F Y',strtotime($item.'-01 12:00:00')))?></option>
+            <?php endforeach;?>
+        </select></label>
+        <button class="button">Anzeigen</button>
+        <a class="button" href="<?=esc_url(admin_url('admin.php?page=fi-termine&monat=anfragen'))?>">Alle Buchungen · <?=$pending?> offen</a>
+    </form>
+    <?php if(!$rows):?><p>Keine Einträge in dieser Ansicht.</p><?php endif;?>
     <table class="widefat striped"><thead><tr><th>Wann</th><th>Status</th><th>Kontakt</th><th>Wünsche</th><th>Verwalten</th></tr></thead><tbody>
     <?php foreach($rows as $r): $day=substr($r->starts,0,10);?>
     <tr><td><?=esc_html(fi_display($r->starts))?><br><?=esc_html(implode(', ',$holidays[$day]??[]))?></td>
@@ -223,6 +303,7 @@ function fi_admin(){
     <input type="hidden" name="_wpnonce" value="<?=esc_attr(wp_create_nonce('fi_manage'))?>">
     <input type="hidden" name="action" value="fi_manage">
     <input type="hidden" name="id" value="<?=(int)$r->id?>">
+    <input type="hidden" name="monat" value="<?=esc_attr($view)?>">
     <input type="hidden" name="revision" value="<?=(int)$r->revision?>">
     <?php if($r->starts<fi_now()):?><button class="button" name="operation" value="löschen" onclick="return confirm('Vergangenen Termin mit allen Daten löschen?')">Daten löschen</button>
     <?php elseif($r->status==='frei'):?><button class="button" name="operation" value="entfernen">Entfernen</button>

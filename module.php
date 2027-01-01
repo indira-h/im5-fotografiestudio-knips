@@ -248,7 +248,8 @@ function fi_booking(){
             <div <?=$slots?'':'hidden'?> class="calendar" role="group" aria-label="Termin wählen" aria-describedby="slot-error" data-slots="<?=esc_attr(wp_json_encode($slots))?>">
                 <div class="apart">
                     <button type="button" id="prev" aria-label="Vorheriger Monat"></button>
-                    <strong aria-live="polite" id="month"></strong>
+                    <select id="month" aria-label="Monat wählen"></select>
+                    <span class="sr" id="month-status" aria-live="polite"></span>
                     <button type="button" id="next" aria-label="Nächster Monat"></button>
                 </div>
                 <div id="days"></div>

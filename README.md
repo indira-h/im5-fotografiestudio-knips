@@ -1,6 +1,6 @@
 # Fotografiestudio Knips
 
-**Interaktive Medien V · FHGR · Herbstsemester 2026 · WordPress-Theme 1.4.1**
+**Interaktive Medien V · FHGR · Herbstsemester 2026 · WordPress-Theme 1.5.0**
 
 [Website](https://sv3l19cmjtm.preview.infomaniak.website/) · [Alle 30 Looks](https://sv3l19cmjtm.preview.infomaniak.website/look-finder/?ansicht=alle)
 
@@ -16,7 +16,7 @@ Titelbild der Desktop- und Mobilvorschau · [Designed by Magnific](https://www.m
 
 1. Im [Portfolio](https://sv3l19cmjtm.preview.infomaniak.website/portfolio/) auf «Porträt» filtern, «Schwarz auf Schwarz» öffnen und zur Übersicht zurückkehren. Die Auswahl bleibt bei der Rückkehr über den Browser erhalten.
 2. Im Look-Finder zuerst «Stark», dann «Frei» wählen. «Ruhe» und «Stolz» ergänzen. Die Nummern zeigen die Reihenfolge. Das Ergebnis empfiehlt ein Porträt.
-3. Einen Wunsch wie «Abendlicht am See» ergänzen und «Mit diesem Look buchen» wählen. Auf den **12. Februar 2027** klicken und zwischen 10.00 und 13.30 Uhr wählen.
+3. Einen Wunsch wie «Abendlicht am See» ergänzen und «Mit diesem Look buchen» wählen. Im Kalender **Februar 2027** auswählen, auf den **12. Februar** klicken und zwischen 10.00 und 13.30 Uhr wählen.
 4. Unter «Deine Buchung» den Look ändern. «Stark» abwählen und den neuen Vorschlag übernehmen. Für «Frei» empfiehlt die Seite jetzt ein Signature-Shooting. Uhrzeit und Wunsch bleiben erhalten. Eine bewusst abweichende Angebotswahl hat Vorrang.
 
 **Hier endet die Vorschau ohne Versand.** Die [Terminwahl](https://sv3l19cmjtm.preview.infomaniak.website/termin-buchen/) enthält ausschliesslich Testtermine in Schweizer Zeit. Weitere Beispiele sind der 15. Februar 2027 um 14.00 Uhr und der 3. März um 16.00 Uhr. Verfügbarkeiten ändern sich bei Anfragen. Bitte keine persönlichen Daten eingeben. Das Absenden reserviert einen Testtermin und löst echte E-Mails aus. Es findet kein Shooting statt. Auch [Kontakt](https://sv3l19cmjtm.preview.infomaniak.website/kontakt/) versendet eine Nachricht, ohne eine Zeit zu reservieren.
@@ -48,7 +48,7 @@ Das Repository enthält das vollständige Theme mit Beispieldaten und Ersatzmoti
 2. Das Repository über **Code → Download ZIP** herunterladen. Die ZIP-Datei unter **Design → Themes → Theme hinzufügen → Theme hochladen** installieren und aktivieren. Alternativ den Ordner mit `style.css` nach `wp-content/themes/` kopieren.
 3. Das Dashboard öffnen. Die Aktivierung legt neun Seiten, fünf Welten, sechs Gefühle, sechs Bildserien, zwei Angebote und die leere Termintabelle an. Die Startseite kommt aus `front-page.php`. Unter **Einstellungen → Lesen** kann «Start» als statische Homepage gewählt werden. Bei eigenen Permalinks die Permalink-Einstellungen einmal speichern.
 4. Unter **Design → Customizer** Logo, Starttitel, öffentliche Kontaktadresse und Social-Media-Links festlegen. Ohne Kontaktadresse verwendet das Theme die interne Admin-Adresse für die Studio-Mails. Bei lokalen Tests den Mailversand vor der ersten Anfrage abfangen.
-5. Unter **Termine** zukünftige Zeiten freigeben. Ohne freie Termine erscheint ein Kontaktlink. Buchung und Kontakt vom Seiten-Cache ausnehmen, damit die Formularprüfung aktuell bleibt.
+5. Unter **Termine** einzelne Zeiten freigeben oder für die Studienversion **Testjahr ergänzen** verwenden. Das füllt das gewählte Kalenderjahr einschliesslich Wochenenden und Feiertagen mit zukünftigen Testzeiten um 10.00 und 14.00 Uhr. Bereits erfasste Zeiten ersetzen den jeweiligen Vormittags- oder Nachmittagstermin. Buchungen bleiben erhalten. Eine erneute Ausführung ergänzt auch zuvor entfernte Zeiten. Die Monatsauswahl führt direkt zu den verfügbaren Monaten. Ohne freie Termine erscheint ein Kontaktlink. Buchung und Kontakt vom Seiten-Cache ausnehmen, damit die Formularprüfung aktuell bleibt.
 6. Für den Live-Versand ein eigenes Postfach einrichten. Die Projektwebsite verwendet [WP Mail SMTP Lite](https://wordpress.org/plugins/wp-mail-smtp/) mit authentifiziertem SMTP, STARTTLS und Port 587. Zugangsdaten ausschliesslich in der jeweiligen Installation einrichten. Den tatsächlichen Posteingang für beide Rollen kontrollieren.
 
 Bei einem Update im bestehenden Theme-Ordner zuvor Dateien und Datenbank sichern. Ein Wechsel von 1.1 auf die Knips-Inhalte aktualisiert Beispiele und setzt «Königlich» auf Entwurf. Eigene Zuordnungen anschliessend prüfen. Die ursprüngliche Termintabelle wird weiterverwendet.

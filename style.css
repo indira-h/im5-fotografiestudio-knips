@@ -1,7 +1,7 @@
 /*
 Theme Name: Fotografie Indira
 Description: Portfolio, Look-Finder und Shooting-Termine · IM5 FHGR
-Version: 1.4.1
+Version: 1.5.0
 Requires PHP: 8.1
 Text Domain: fotografie-indira
 */
@@ -226,7 +226,10 @@ legend{margin-bottom:20px;padding:0;width:100%}
 .option input{margin:2px 0 0;width:18px;height:18px;accent-color:var(--wine);cursor:pointer}
 .option small{grid-column:2}
 .offer-title{--size:22px}
-#month{--size:24px}
+#month{--size:24px;justify-self:center;width:auto;max-width:100%;min-width:0;min-height:44px;
+  cursor:pointer;color:var(--ink);background-color:var(--paper);border:0;text-align:center}
+#month option{font:16px Hanken,Arial,sans-serif}
+@media(max-width:370px){.calendar #month{--size:18px}}
 .calendar{max-width:620px}
 .calendar .apart{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:4px;text-align:center}
 .calendar button{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px}
