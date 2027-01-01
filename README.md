@@ -6,7 +6,7 @@
 
 **Dokumentation** · [Persönliche Projektdokumentation](DOKUMENTATION.md) · [Reflexion](REFLEXION.md) · [Projektverlauf und Architektur](PROJEKTVERLAUF.md) · [Testprotokoll](TESTPROTOKOLL.md)
 
-Wie lässt sich ein Porträt planen, wenn jemand noch nicht weiss, wie das Bild aussehen soll? Im [Look-Finder](https://sv3l19cmjtm.preview.infomaniak.website/look-finder/) wählen Besucherinnen und Besucher eine Bildwelt und ein Gefühl. Daraus entstehen ein Moodboard, eine kleine Szene und eine Empfehlung für das Shooting. Die Auswahl begleitet die Person bis zur Terminanfrage. Wer schon eine Idee hat, kann direkt einen Termin wählen.
+Wie kann ich Menschen bei der Planung eines Porträts helfen, wenn sie noch keine konkrete Bildidee haben? Im [Look-Finder](https://sv3l19cmjtm.preview.infomaniak.website/look-finder/) wählen Besucherinnen und Besucher eine Bildwelt und ein Gefühl. Daraus entstehen ein Moodboard, eine kleine Szene und eine Empfehlung für das Shooting. Die Auswahl begleitet die Person bis zur Terminanfrage. Wer schon eine Idee hat, kann direkt einen Termin wählen.
 
 ![Startseite mit Titelbild, Navigation und Einstieg in die Buchung](screenshot.jpg)
 
@@ -23,7 +23,7 @@ Titelbild der Desktop- und Mobilvorschau · [Designed by Magnific](https://www.m
 
 ## Vom Entwurf zur Website
 
-Der [Figma-Entwurf](https://www.figma.com/design/o3uTxPKKTjqYeS5uTbKJCq/Fotografie-Indira?node-id=0-1) stellt die Bilder in den Vordergrund. Text und Bedienung stehen neben oder unter den Fotos. Gilda Display setzt die Titel, Hanken Grotesk die übrigen Texte. Beide Schriften werden lokal geladen. Die Eingangsanimation berücksichtigt die Systemeinstellung für reduzierte Bewegung.
+In meinem [Figma-Entwurf](https://www.figma.com/design/o3uTxPKKTjqYeS5uTbKJCq/Fotografie-Indira?node-id=0-1) habe ich die Bilder in den Vordergrund gestellt. Texte und Bedienelemente habe ich neben oder unter den Fotos platziert. Für die Titel habe ich Gilda Display gewählt, für die übrigen Texte Hanken Grotesk. Beide Schriften werden lokal geladen. Die Eingangsanimation berücksichtigt die Systemeinstellung für reduzierte Bewegung.
 
 Frei, Verträumt, Mutig, Stark und Nah bilden mit sechs Gefühlen 30 Grundkombinationen. Pro Schritt sind eine oder zwei Antworten möglich. Auf dem Desktop stehen die fünf Bildwelten nebeneinander. Auf dem Smartphone erhält die letzte die volle Breite. Im zweiten Schritt entfällt dort das Begleitbild. Alle sechs Portfolioserien bleiben auf beiden Bildschirmgrössen erreichbar.
 
@@ -63,22 +63,22 @@ Bei einem Update im bestehenden Theme-Ordner zuvor Dateien und Datenbank sichern
 | Angebote | Beschreibung, Bild, Dauer und Preis. Leere Angaben erscheinen als «folgt». |
 | Termine | Freigeben, entfernen, bestätigen und absagen. Vergangene Daten lassen sich gezielt löschen. |
 
-Die Fotos folgen Indiras Bildverzeichnis vom 30. Dezember 2026. Unter **Welten → Bearbeiten → Look-Finder · Motive und Texte** eine Bild-ID aus der Mediathek eintragen. Für die Originale jeweils Alternativtext und Bildnachweis ergänzen. Bei leeren Textfeldern gelten die 30 Vorlagen aus looks.php.
+In meinem Bildverzeichnis vom 30. Dezember 2026 habe ich festgehalten, welches Foto zu welchem Look gehört. Unter **Welten → Bearbeiten → Look-Finder · Motive und Texte** eine Bild-ID aus der Mediathek eintragen. Für die Originale jeweils Alternativtext und Bildnachweis ergänzen. Bei leeren Textfeldern gelten die 30 Vorlagen aus looks.php.
 
 Ein eigenes Beitragsbild ersetzt das jeweilige Beispiel. Bei den Serien verschwinden die zusätzlichen Musterbilder, sobald ein eigenes Titelbild, ein Bildblock oder eine Galerie vorhanden ist. Ohne freie Termine erscheint eine Kontaktmöglichkeit. Bei fehlender öffentlicher Adresse sendet das Kontaktformular an das Studio, ohne die interne Admin-Adresse anzuzeigen.
 
 ## Umsetzung und Eigenanteil
 
-Das [Neun-Schritte-Tutorial des Kurses](https://github.com/Interaktive-Medien/im4-vorbereitung/tree/master/neunschrittetheme) diente als Orientierung für klassische WordPress-Templates und Hooks. Indiras Konzept, Figma-Entwurf und Bildauswahl bestimmen die Gestaltung und den Ablauf. Die Kombinationsregeln, die Datenstruktur für die Looks, der Kalender und die Terminverwaltung sind projektspezifisch. Es gibt keinen Pagebuilder und kein Buchungsplugin.
+Das [Neun-Schritte-Tutorial des Kurses](https://github.com/Interaktive-Medien/im4-vorbereitung/tree/master/neunschrittetheme) diente als Orientierung für klassische WordPress-Templates und Hooks. Ich habe das Konzept entwickelt, den Ablauf in Figma gestaltet und die Bilder ausgewählt. Die Kombinationsregeln, die Datenstruktur für die Looks, der Kalender und die Terminverwaltung sind projektspezifisch. Es gibt keinen Pagebuilder und kein Buchungsplugin.
 
-Bei der Implementierung des Themes, der Fehlersuche, der Durchführung von Tests und der technischen Dokumentation wurde ChatGPT mit Codex umfangreich eingesetzt. Der [Projektverlauf](PROJEKTVERLAUF.md) trennt die konzeptionellen Vorgaben, die technische Umsetzung und die überprüften Ergebnisse.
+Für die Programmierung des Themes habe ich ChatGPT mit Codex eingesetzt. Die KI erstellte den Code nach meinen Vorgaben und unterstützte mich bei der Fehlersuche, den Tests und der technischen Dokumentation. Der [Projektverlauf](PROJEKTVERLAUF.md) trennt die konzeptionellen Vorgaben, die technische Umsetzung und die überprüften Ergebnisse.
 
 ## Schwierigkeiten und Learnings
 
 - **Eine freie Uhrzeit kann veraltet sein.** Zwei Personen können gleichzeitig denselben Tag sehen. Ein bedingtes Datenbank-Update reserviert die Zeit nur einmal. Die zweite Person erhält den aktuellen Kalender und kann mit ihren bisherigen Angaben fortfahren.
 - **Ein erfolgreicher PHP-Test prüft noch keine Browserinteraktion.** Das WordPress-Feld namens `action` überdeckte die gleichnamige Formulareigenschaft. Erst das explizite Lesen des HTML-Attributs über `getAttribute` führte die Anfrage im Browser zum richtigen Ziel.
 - **Auch kleine Layoutentscheidungen verändern den Funktionsumfang.** Zwei für Desktop vorgesehene Titelbilder auszublenden entfernte zunächst die ganzen Serien auf Mobilgeräten. Ein `picture`-Element tauscht jetzt nur die Motive aus.
-- **Mailübergabe und Empfang sind getrennt zu testen.** Trotz erfolgreicher Übergabe wies der Zielserver eine Bestätigung ab. Nach der Umstellung auf das Projektpostfach wurde der Eingang aller sechs Nachrichten für Anfrage, Bestätigung und Absage bestätigt. Details und Testgrenzen stehen im [Testprotokoll](TESTPROTOKOLL.md).
+- **Mailübergabe und Empfang sind getrennt zu testen.** Trotz erfolgreicher Übergabe wies der Zielserver eine Bestätigung ab. Nach der Umstellung auf das Projektpostfach konnte ich im Posteingang alle sechs Nachrichten zu Anfrage, Bestätigung und Absage prüfen. Details und Testgrenzen stehen im [Testprotokoll](TESTPROTOKOLL.md).
 
 ## Grenzen des Prototyps
 

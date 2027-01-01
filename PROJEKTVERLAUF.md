@@ -4,13 +4,13 @@
 
 ## Ausgangsfrage
 
-Wie kann jemand ein Shooting anfragen, ohne bereits eine Bildidee oder die passende Bezeichnung für einen Stil zu kennen? Ein Portfolio zeigt, was das Studio fotografiert. Der Look-Finder soll zusätzlich zeigen, wie sich das eigene Shooting anfühlen könnte. Ein Wunsch wie «Abendlicht am See» verbindet diesen Vorschlag mit der späteren Anfrage.
+Wie kann ich Menschen die Anfrage für ein Shooting erleichtern, wenn sie noch keine Bildidee haben oder ihren Wunschstil nicht benennen können? Mit dem Portfolio zeige ich, welche Aufnahmen ich anbieten möchte. Im Look-Finder verbinde ich eine Bildwelt mit einem Gefühl. So können sich Interessierte vorstellen, wie sich ihr eigenes Shooting anfühlen könnte. Ein Wunsch wie «Abendlicht am See» verbindet diesen Vorschlag mit der späteren Anfrage.
 
-Eine zweite Aufgabe liegt beim Studio. Es soll Motive, Angebote und Termine in WordPress pflegen können. Eine Anfrage reserviert den Termin sofort, damit das Studio Zeit für die persönliche Bestätigung hat.
+Mir war auch wichtig, dass ich Motive, Angebote und Termine selbst in WordPress pflegen kann. Sobald eine Anfrage eingeht, ist der Termin reserviert. So habe ich Zeit, die Anfrage zu prüfen und persönlich zu beantworten.
 
 ## Entwicklung in vier Etappen
 
-Dieser Rückblick vom 31. Dezember 2026 fasst die im Repository sichtbaren Arbeitsschritte zusammen. Die Daten beziehen sich auf die Versionierung. Sie belegen keine Arbeitsstunden.
+In diesem Rückblick fasse ich die bis zum 31. Dezember 2026 im Repository dokumentierten Arbeitsschritte zusammen. Die Daten beziehen sich auf die Versionierung. Sie belegen keine Arbeitsstunden.
 
 | Stand | Entscheidung und Umsetzung | Woran die Änderung überprüfbar ist |
 | --- | --- | --- |
@@ -75,6 +75,6 @@ WordPress übergibt Buchungsmails einzeln an das Mailsystem. Bei einem sofortige
 
 ## Herkunft und Grenzen
 
-Das Projektkonzept und der [Figma-Entwurf](https://www.figma.com/design/o3uTxPKKTjqYeS5uTbKJCq/Fotografie-Indira?node-id=0-1) bilden die gestalterische Grundlage. Indira stellte die Bildauswahl und das Quellenverzeichnis zusammen. Die Fotos sind Beispielaufnahmen mit den [hier ausgewiesenen Quellen](README.md#bild--und-schriftquellen). Das Kursbeispiel gab Orientierung für die WordPress-Grundstruktur. Die Verknüpfung von Bildideen, Angebot und Termin wurde für Knips entwickelt.
+Mit meinem Projektkonzept und meinem [Figma-Entwurf](https://www.figma.com/design/o3uTxPKKTjqYeS5uTbKJCq/Fotografie-Indira?node-id=0-1) habe ich die Gestaltung der Website festgelegt. Ich habe die Bilder ausgewählt und das Quellenverzeichnis zusammengestellt. Die Fotos sind Beispielaufnahmen mit den [hier ausgewiesenen Quellen](README.md#bild--und-schriftquellen). Das Kursbeispiel gab Orientierung für die WordPress-Grundstruktur. Die Verknüpfung von Bildideen, Angebot und Termin wurde für Knips entwickelt.
 
-ChatGPT mit Codex wurde für wesentliche Teile der Programmierung, für die Einrichtung der Testumgebung, die Fehleranalyse, die Tests und die technische Dokumentation eingesetzt. Der tatsächliche Maileingang wurde im Zielpostfach von einer Person kontrolliert. Diese technische Rückschau beschreibt überprüfbare Änderungen. Persönliche Lernerfahrungen und Einschätzungen der Projektverfasserin sind davon getrennt.
+Für die Programmierung, die Einrichtung der Testumgebung, die Fehleranalyse, die Tests und die technische Dokumentation habe ich ChatGPT mit Codex eingesetzt. Ob die Nachrichten tatsächlich ankamen, habe ich im Posteingang geprüft. Was ich dabei gelernt habe und wie ich die Zusammenarbeit mit der KI einschätze, beschreibe ich in meiner [Reflexion](REFLEXION.md).
