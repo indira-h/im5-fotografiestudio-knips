@@ -2,6 +2,35 @@
 
 [Website](https://sv3l19cmjtm.preview.infomaniak.website/) · [Terminwahl](https://sv3l19cmjtm.preview.infomaniak.website/termin-buchen/) · [Projektverlauf](PROJEKTVERLAUF.md) · [README](README.md)
 
+## 1. Januar 2027 · Theme 1.5.0
+
+### Jahreskalender auf Infomaniak
+
+Viele Tage wirkten ausgebucht. In der Terminverwaltung waren jedoch nur vier Zeiten angelegt und alle vier waren frei. Nach dem Update von 1.4.1 auf 1.5.0 habe ich über **Termine → Testjahr ergänzen** das Jahr 2027 freigegeben.
+
+| Prüffall | Ergebnis |
+| --- | --- |
+| Verfügbarkeit | WordPress ergänzte 724 Zeiten. Zusammen mit den vier bestehenden waren zum Testzeitpunkt 728 Zeiten frei. Vom 2. Januar bis 31. Dezember waren alle 364 Tage auswählbar, einschliesslich Wochenenden und Feiertagen. |
+| Monatswahl | Alle zwölf Monate liessen sich direkt aufrufen. Der Januar zeigte 30 verfügbare Tage, der Februar 28 und der Dezember 31. |
+| Bestehende Termine | Am 12. Februar blieben 10.00 und 13.30 Uhr erhalten, am 15. Februar 14.00 Uhr und am 3. März 16.00 Uhr. Die abweichenden Uhrzeiten wurden nicht durch die Standardzeiten ersetzt. |
+| Jahresgrenzen | Am 2. Januar und 31. Dezember standen jeweils 10.00 und 14.00 Uhr zur Wahl. Nach Auswahl des letzten Termins zeigte die Zusammenfassung «Freitag, 31. Dezember 2027» und «14:00 Uhr». |
+
+Die Kalenderprüfung endete vor dem Absenden. Sie löste keine Buchung und keine E-Mail aus.
+
+### Lokale Prüfungen mit einer separaten Testdatenbank
+
+- **Erneutes Freigeben.** Ein zweiter Durchlauf fügte keine Zeiten hinzu. Auch mit einer offenen und einer bestätigten Buchung blieben beide Status erhalten und 726 Zeiten frei. Die Ansicht «Alle Buchungen» zeigte beide Einträge und eine offene Anfrage.
+- **Monatswechsel.** Nach der Auswahl des 31. Dezember um 14.00 Uhr setzte der Wechsel zum November Datum und Uhrzeit auf «Noch offen» zurück. So blieb kein Termin aus dem vorherigen Monat ausgewählt.
+- **Mobile Ansicht.** Bei simulierten Breiten von 320 und 390 Pixeln blieb die Monatswahl innerhalb des Bildschirms. Auch bei 320 Pixeln war «September 2027» vollständig lesbar.
+
+### Kundenmails
+
+Nach dem erneuten Buchungstest konnte ich den Empfang der Kundenmails bestätigen. Damit ist die zunächst vermutete Zustellstörung für diesen Test geklärt.
+
+Der Ablauf sieht zwei Nachrichten vor. Zuerst erhält die Kundin oder der Kunde «Anfrage erhalten». Erst nach meiner Entscheidung im WordPress-Dashboard folgt «Termin bestätigt» oder «Termin abgesagt». Die Zusammenfassung enthält das gewählte Angebot, das Datum und die Uhrzeit in Schweizer Ortszeit.
+
+Der lokale Test prüfte die Nachrichten für beide Rollen bei Anfrage, Bestätigung und anschliessender Absage. Er fing alle sechs Nachrichten vor dem Versand ab. Die Rückmeldung zum tatsächlichen Empfang stammt aus dem separaten Buchungstest.
+
 ## 31. Dezember 2026 · Theme 1.4.0
 
 Die folgenden Nachtests liefen auf einer lokalen WordPress-Installation mit PHP 8.4, WordPress 7.2 und SQLite. Ein Filter für `pre_wp_mail` fing jede Nachricht vor dem Versand ab. Die sechs tatsächlich zugestellten Mails gehören zum separaten SMTP-Test mit 1.3.2 weiter unten.
