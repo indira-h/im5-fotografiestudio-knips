@@ -2,7 +2,9 @@
 
 **Interaktive Medien V · FHGR · Herbstsemester 2026 · WordPress-Theme 1.4.1**
 
-[Website](https://sv3l19cmjtm.preview.infomaniak.website/) · [Alle 30 Looks](https://sv3l19cmjtm.preview.infomaniak.website/look-finder/?ansicht=alle) · [Projektverlauf und Architektur](PROJEKTVERLAUF.md) · [Testprotokoll](TESTPROTOKOLL.md)
+[Website](https://sv3l19cmjtm.preview.infomaniak.website/) · [Alle 30 Looks](https://sv3l19cmjtm.preview.infomaniak.website/look-finder/?ansicht=alle)
+
+**Dokumentation** · [Persönliche Projektdokumentation](DOKUMENTATION.md) · [Reflexion](REFLEXION.md) · [Projektverlauf und Architektur](PROJEKTVERLAUF.md) · [Testprotokoll](TESTPROTOKOLL.md)
 
 Wie lässt sich ein Porträt planen, wenn jemand noch nicht weiss, wie das Bild aussehen soll? Im [Look-Finder](https://sv3l19cmjtm.preview.infomaniak.website/look-finder/) wählen Besucherinnen und Besucher eine Bildwelt und ein Gefühl. Daraus entstehen ein Moodboard, eine kleine Szene und eine Empfehlung für das Shooting. Die Auswahl begleitet die Person bis zur Terminanfrage. Wer schon eine Idee hat, kann direkt einen Termin wählen.
 
